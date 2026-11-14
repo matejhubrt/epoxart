@@ -14,6 +14,8 @@ const SHAPES = ["Obdélník", "Oválné", "Čtverec", "Kulaté"] as const;
 const RIVERS = ["Podél", "Napříč", "Diagonálně", "U kraje"] as const;
 
 type Shape = (typeof SHAPES)[number];
+/** what the visitor reads; the keys above stay as they are (picture file names, saved inquiries) */
+const SHAPE_LABEL: Record<Shape, string> = { Obdélník: "Obdélník", Oválné: "Ovál", Čtverec: "Čtverec", Kulaté: "Kruh" };
 type River = (typeof RIVERS)[number];
 
 interface Config {
@@ -196,7 +198,7 @@ function TablePreview({ cfg, pigment }: { cfg: Config; pigment: Pigment }) {
         width={1000}
         height={700}
         role="img"
-        aria-label={`Náhled stolu: ${cfg.shape}, ${WOOD_LABELS[cfg.wood]}${
+        aria-label={`Náhled stolu: ${SHAPE_LABEL[cfg.shape]}, ${WOOD_LABELS[cfg.wood]}${
           cfg.noResin ? ", bez pryskyřice" : `, řeka ${cfg.river.toLowerCase()}, ${pigment.label}`
         }`}
         className={`block aspect-[10/7] h-auto w-full transition-opacity duration-300 ${
@@ -241,7 +243,7 @@ function InquiryForm({ cfg }: { cfg: Config }) {
       config: {
         wood: WOOD_LABELS[cfg.wood],
         resin: cfg.noResin ? "Bez pryskyřice (čisté dřevo)" : cfg.resin,
-        shape: cfg.shape,
+        shape: SHAPE_LABEL[cfg.shape],
         river: cfg.noResin ? "—" : cfg.river,
         size: cfg.size,
       },
@@ -258,7 +260,7 @@ function InquiryForm({ cfg }: { cfg: Config }) {
   }
 
   const input =
-    "rounded-xl border border-border-2 bg-white px-4 py-[13px] text-sm focus:border-teal focus:outline-none";
+    "rounded-xl border border-border-2 bg-white px-4 py-[13px] text-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20";
 
   return (
     <form className="rounded-[22px] bg-surface p-7" onSubmit={onSubmit}>
@@ -358,7 +360,7 @@ function PigmentPicker({
         aria-haspopup="listbox"
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
-        className="flex w-full items-center gap-3 rounded-xl border border-border-2 bg-white px-4 py-3 text-left text-sm transition-colors hover:border-ink focus:border-teal focus:outline-none"
+        className="flex w-full items-center gap-3 rounded-xl border border-border-2 bg-white px-4 py-3 text-left text-sm transition-colors hover:border-ink focus:border-teal focus:outline-none focus-visible:ring-2 focus-visible:ring-teal/20"
       >
         <Swatch p={value} size="h-6 w-6" />
         <span className="flex-1">
@@ -440,7 +442,7 @@ export default function Configurator({
       line1: cfg.noResin
         ? `${WOOD_LABELS[cfg.wood]} · čisté dřevo, bez pryskyřice`
         : `${WOOD_LABELS[cfg.wood]} · ${cfg.resin} · řeka ${cfg.river}`,
-      line2: `${cfg.shape} · ${cfg.size || "rozměr neuveden"}`,
+      line2: `${SHAPE_LABEL[cfg.shape]} · ${cfg.size || "rozměr neuveden"}`,
     }),
     [cfg]
   );
@@ -550,7 +552,7 @@ export default function Configurator({
                     active ? "border-ink bg-ink text-page" : "border-border-2 bg-surface text-ink"
                   }`}
                 >
-                  {s}
+                  {SHAPE_LABEL[s]}
                 </button>
               );
             })}
@@ -587,7 +589,7 @@ export default function Configurator({
             value={cfg.size}
             onChange={(e) => setCfg((c) => ({ ...c, size: e.target.value }))}
             placeholder="např. 200 × 100 × 4 cm"
-            className="w-full rounded-xl border border-border-2 bg-white px-4 py-[13px] text-sm focus:border-teal focus:outline-none"
+            className="w-full rounded-xl border border-border-2 bg-white px-4 py-[13px] text-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20"
           />
           <p className="mt-2 text-xs text-faint">
             Zadejte délku × šířku (případně tloušťku). Rádi vyrobíme přesně na míru.
@@ -603,12 +605,18 @@ export default function Configurator({
   );
 }
 
+const HARDNESS_WORD = ["", "měkké", "spíše měkké", "středně tvrdé", "tvrdé", "velmi tvrdé"];
+
 function Pips({ value }: { value: number }) {
+  const word = HARDNESS_WORD[value] ?? "";
   return (
-    <span className="inline-flex gap-[3px] align-middle" aria-label={`${value} z 5`}>
-      {[1, 2, 3, 4, 5].map((i) => (
-        <i key={i} className={`h-2 w-2 rounded-full ${i <= value ? "bg-amber" : "bg-border-2"}`} />
-      ))}
+    <span className="inline-flex items-center gap-2 align-middle">
+      <span className="inline-flex gap-[3px]" aria-hidden="true">
+        {[1, 2, 3, 4, 5].map((i) => (
+          <i key={i} className={`h-2 w-2 rounded-full ${i <= value ? "bg-amber" : "bg-border-2"}`} />
+        ))}
+      </span>
+      <span>{word ? `${word} (${value} z 5)` : `${value} z 5`}</span>
     </span>
   );
 }

@@ -45,7 +45,7 @@ export default function ProductBuy({
       >
         {added ? "PŘIDÁNO ✓" : "DO KOŠÍKU"}
       </button>
-      <a href="/kosik" className="text-sm text-brown-link underline-offset-2 hover:text-teal hover:underline">
+      <a href="/kosik" className="inline-block py-2.5 text-sm text-brown-link underline-offset-2 hover:text-teal hover:underline">
         Přejít do košíku →
       </a>
     </div>

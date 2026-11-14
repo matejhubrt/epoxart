@@ -31,6 +31,8 @@ const pageTitle = `${title} · ${SITE_NAME}`;
 <html lang="cs">
   <head>
     <meta charset="UTF-8" />
+    <!-- marks that JavaScript runs, so scroll animations may hide content until it scrolls into view -->
+    <script is:inline>document.documentElement.classList.add("js");</script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f4efe6" />
 
@@ -68,8 +70,9 @@ const pageTitle = `${title} · ${SITE_NAME}`;
     />
   </head>
   <body class="min-h-screen bg-page" data-bare={bare ? "1" : undefined}>
-    {!bare && <Nav instagram={content?.texts.instagram} />}
-    <main>
+    <a href="#obsah" class="skip-link">Přeskočit na obsah</a>
+    {!bare && <Nav instagram={content?.texts.instagram} phone={content?.texts.phone1} />}
+    <main id="obsah" tabindex="-1" class="outline-none">
       <slot />
     </main>
     {content && <Footer texts={content.texts} />}
@@ -143,12 +146,12 @@ const pageTitle = `${title} · ${SITE_NAME}`;
 </html>
 
 <style is:global>
-  [data-reveal] {
+  .js [data-reveal] {
     opacity: 0;
     transform: translateY(26px);
     transition: opacity 0.8s ease, transform 0.8s ease;
   }
-  [data-reveal].is-revealed {
+  .js [data-reveal].is-revealed {
     opacity: 1;
     transform: none;
   }

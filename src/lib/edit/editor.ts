@@ -13,7 +13,7 @@ import { getSupabase } from "../supabase";
 import { checkIsAdmin, fetchContent, saveSetting } from "../admin/api";
 import { removeImageByUrl, uploadImage } from "../admin/media";
 import { CATEGORY_KEYS, type CategoryKey } from "../products";
-import { MAX_CARDS, MAX_GALLERY_PHOTOS, type BlocksSettings, type InfoCard, type SiteImages, type SiteTexts } from "../content";
+import { asInstagramPost, MAX_CARDS, MAX_GALLERY_PHOTOS, type BlocksSettings, type InfoCard, type SiteImages, type SiteTexts } from "../content";
 
 const FLAG = "epoxart-edit";
 
@@ -91,6 +91,8 @@ const CSS = `
 .ea-badge{position:absolute;top:12px;right:12px;z-index:30;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#2b2420;color:#faf7f1;padding:9px 16px;font:500 13px/1 "Space Grotesk",system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.28)}
 .ea-badge:hover{background:#1f6e63}
 .ea-badge[disabled]{opacity:.7;cursor:progress}
+.ea-badge.ea-link{top:auto;right:auto;bottom:10px;left:10px;padding:7px 12px;font-size:12px}
+.ea-badge.ea-link.ea-set{background:#1f6e63}
 .ea-fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ea-bar{position:fixed;left:0;right:0;margin-inline:auto;width:fit-content;bottom:16px;z-index:1000;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;max-width:calc(100vw - 24px);border-radius:26px;background:#2b2420;color:#faf7f1;padding:10px 14px 10px 20px;font:400 13px/1.3 "Space Grotesk",system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .ea-bar a{color:#d8c9b0;text-decoration:underline;text-underline-offset:3px}
@@ -509,6 +511,40 @@ export function startEditing() {
     target.addEventListener("click", open);
   }
 
+  /* ---------- Instagram tiles: each can link to its own post ---------- */
+  /** tile index -> new link (null = back to the profile), not saved yet */
+  const instaLinkChanges = new Map<number, string | null>();
+  /** the links as saved, read from the page itself (tile index -> link) */
+  const origInstaLinks: Record<number, string | null> = {};
+  for (const tile of Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-insta-link]"))) {
+    const n = Number(tile.dataset.instaLink);
+    origInstaLinks[n] = tile.dataset.instaPost || null;
+    if (getComputedStyle(tile).position === "static") tile.style.position = "relative";
+    const linkBadge = el("button", { type: "button", className: "ea-badge ea-link" }, "🔗 Odkaz");
+    const current = () => (instaLinkChanges.has(n) ? instaLinkChanges.get(n)! : origInstaLinks[n]);
+    const mark = () => linkBadge.classList.toggle("ea-set", !!current());
+    mark();
+    tile.append(linkBadge);
+    linkBadge.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const typed = window.prompt(
+        "Odkaz na příspěvek na Instagramu (např. https://www.instagram.com/p/…).\nNechte prázdné, aby dlaždice vedla na profil.",
+        current() ?? ""
+      );
+      if (typed === null) return;
+      const value = typed.trim() === "" ? null : asInstagramPost(typed);
+      if (typed.trim() !== "" && !value) {
+        say("Odkaz musí začínat https://www.instagram.com/", true);
+        return;
+      }
+      if (value === origInstaLinks[n]) instaLinkChanges.delete(n);
+      else instaLinkChanges.set(n, value);
+      mark();
+      updateBar();
+    });
+  }
+
   /* ---------- links that contain something editable must not navigate away ---------- */
   const onClickCapture = (e: MouseEvent) => {
     const t = e.target as HTMLElement | null;
@@ -536,7 +572,11 @@ export function startEditing() {
 
   function changeCount(): number {
     return (
-      Object.keys(changedTexts()).length + imageChanges.size + changedLists().length + (galleryChanged() ? 1 : 0)
+      Object.keys(changedTexts()).length +
+      imageChanges.size +
+      instaLinkChanges.size +
+      changedLists().length +
+      (galleryChanged() ? 1 : 0)
     );
   }
 
@@ -585,9 +625,14 @@ export function startEditing() {
         origGallery = JSON.stringify(galleryUrls());
         galleryUploads.clear();
       }
-      if (imageChanges.size > 0) {
+      if (imageChanges.size > 0 || instaLinkChanges.size > 0) {
         let images = fresh.images;
         for (const [key, url] of imageChanges) images = withImage(images, key, url);
+        if (instaLinkChanges.size > 0) {
+          const links = [...images.instagramLinks];
+          for (const [n, link] of instaLinkChanges) links[n] = link;
+          images = { ...images, instagramLinks: links };
+        }
         await saveSetting("images", images);
         // photos that are no longer used anywhere can be deleted from storage
         const stillUsed = new Set(urlsOf(images));
@@ -601,6 +646,8 @@ export function startEditing() {
       await Promise.all(removedGallery.map((u) => removeImageByUrl(u)));
       for (const [key, value] of Object.entries(texts)) origTexts.set(key, value as string);
       imageChanges.clear();
+      for (const [n, link] of instaLinkChanges) origInstaLinks[n] = link;
+      instaLinkChanges.clear();
       refreshChangedMarks();
       saving = false;
       say("Uloženo. Na webu se změny objeví do několika sekund.");

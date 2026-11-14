@@ -1,5 +1,6 @@
 ---
 import CartBadge from "./CartBadge.tsx";
+import { phoneHref } from "../lib/content";
 
 const links = [
   { href: "/", label: "Úvod" },
@@ -11,16 +12,19 @@ const links = [
 ];
 interface Props {
   instagram?: string;
+  phone?: string;
 }
-const { instagram } = Astro.props;
+const { instagram, phone } = Astro.props;
+const iconBtn =
+  "flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border-2 text-ink transition-colors hover:border-teal hover:text-teal";
 const path = Astro.url.pathname;
 const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
 ---
 
 <header class="sticky top-0 z-50 border-b border-border bg-[rgba(250,247,241,0.86)] backdrop-blur-md">
-  <div class="mx-auto flex max-w-content items-center justify-between px-5 py-[18px] sm:px-10">
-    <a href="/" class="flex items-center gap-3 font-display text-[22px] font-semibold tracking-[0.1em] text-ink sm:text-[25px] sm:tracking-[0.14em]">
-      <img src="/logo.svg" alt="" width="40" height="40" class="h-9 w-9 sm:h-10 sm:w-10" />
+  <div class="mx-auto flex max-w-content items-center justify-between gap-3 px-4 py-[18px] sm:px-10">
+    <a href="/" class="flex shrink-0 items-center gap-2 font-display text-[18px] font-semibold tracking-[0.06em] text-ink min-[380px]:text-[20px] min-[380px]:tracking-[0.1em] sm:gap-3 sm:text-[25px] sm:tracking-[0.14em]">
+      <img src="/logo.svg" alt="" width="40" height="40" class="h-8 w-8 sm:h-10 sm:w-10" />
       EPOXART
     </a>
 
@@ -41,7 +45,22 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
       ))}
     </nav>
 
-    <div class="flex items-center gap-3 sm:gap-4">
+    <div class="flex items-center gap-2 sm:gap-4">
+      {phone && (
+        <a
+          href={phoneHref(phone)}
+          class="hidden whitespace-nowrap text-[13px] text-muted transition-colors hover:text-teal xl:inline"
+        >
+          {phone}
+        </a>
+      )}
+      {phone && (
+        <a href={phoneHref(phone)} aria-label={`Zavolat ${phone}`} title="Zavolat" class:list={[iconBtn, "xl:hidden"]}>
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" />
+          </svg>
+        </a>
+      )}
       {instagram && (
         <a
           href={instagram}
@@ -49,7 +68,7 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
           rel="noopener noreferrer"
           aria-label="EpoxArt na Instagramu"
           title="Instagram"
-          class="flex h-9 w-9 items-center justify-center rounded-full border border-border-2 text-ink transition-colors hover:border-teal hover:text-teal"
+          class:list={[iconBtn, "hidden sm:flex"]}
         >
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
             <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -72,15 +91,23 @@ const isActive = (href: string) => (href === "/" ? path === "/" : path.startsWit
     </div>
   </div>
 
-  <nav id="nav-mobile" class="hidden flex-col gap-4 border-t border-border px-6 py-5 lg:hidden">
+  <nav id="nav-mobile" class="hidden flex-col border-t border-border px-6 py-3 lg:hidden">
     {links.map((l) => (
       <a
         href={l.href}
-        class:list={["text-[15px]", isActive(l.href) ? "text-ink" : "text-muted"]}
+        class:list={["py-2.5 text-[15px]", isActive(l.href) ? "text-ink" : "text-muted"]}
       >
         {l.label}
       </a>
     ))}
+    <div class="mt-2 flex flex-wrap gap-x-6 border-t border-border pt-3 text-[14px]">
+      {phone && <a href={phoneHref(phone)} class="py-2.5 text-ink">{phone}</a>}
+      {instagram && (
+        <a href={instagram} target="_blank" rel="noopener noreferrer" class="py-2.5 text-muted">
+          Instagram
+        </a>
+      )}
+    </div>
   </nav>
 </header>
 

@@ -62,7 +62,7 @@ export default function ContactForm({
   }
 
   const input =
-    "rounded-xl border border-border-2 bg-white px-4 py-[13px] text-sm focus:border-teal focus:outline-none";
+    "rounded-xl border border-border-2 bg-white px-4 py-[13px] text-sm focus:border-teal focus:outline-none focus:ring-2 focus:ring-teal/20";
 
   return (
     <form className="rounded-[22px] bg-surface p-[34px]" onSubmit={onSubmit}>

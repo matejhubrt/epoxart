@@ -28,37 +28,37 @@ const menu = [
 
     <div>
       <div class="mb-3 font-medium text-ink">Menu</div>
-      <ul class="space-y-2">
+      <ul class="md:space-y-2">
         {menu.map((m) => (
-          <li><a href={m.href} class="hover:text-ink">{m.label}</a></li>
+          <li><a href={m.href} class="inline-block py-2.5 md:py-0 hover:text-ink">{m.label}</a></li>
         ))}
       </ul>
     </div>
 
     <div>
       <div class="mb-3 font-medium text-ink">Kontakt</div>
-      <ul class="space-y-2">
-        <li><a href={phoneHref(texts.phone1)} class="hover:text-ink">{texts.phone1}</a></li>
-        <li><a href={`mailto:${texts.email}`} class="hover:text-ink">{texts.email}</a></li>
-        <li>{texts.address}</li>
+      <ul class="md:space-y-2">
+        <li><a href={phoneHref(texts.phone1)} class="inline-block py-2.5 md:py-0 hover:text-ink">{texts.phone1}</a></li>
+        <li><a href={`mailto:${texts.email}`} class="inline-block py-2.5 md:py-0 hover:text-ink">{texts.email}</a></li>
+        <li class="py-2.5 md:py-0">{texts.address}</li>
       </ul>
     </div>
 
     <div>
       <div class="mb-3 font-medium text-ink">Sledujte nás</div>
-      <ul class="space-y-2">
-        <li><a href={texts.instagram} target="_blank" rel="noopener noreferrer" class="hover:text-ink">Instagram</a></li>
-        <li><a href={texts.facebook} target="_blank" rel="noopener noreferrer" class="hover:text-ink">Facebook</a></li>
+      <ul class="md:space-y-2">
+        <li><a href={texts.instagram} target="_blank" rel="noopener noreferrer" class="inline-block py-2.5 md:py-0 hover:text-ink">Instagram</a></li>
+        <li><a href={texts.facebook} target="_blank" rel="noopener noreferrer" class="inline-block py-2.5 md:py-0 hover:text-ink">Facebook</a></li>
       </ul>
     </div>
   </div>
 
   <div class="flex flex-col items-center gap-3 border-t border-border px-6 py-4 text-center text-xs text-faintest sm:flex-row sm:justify-between sm:px-10">
     <span>© 2026 EpoxArt. Všechna práva vyhrazena.</span>
-    <span class="flex gap-4">
-      <a href="/doprava-a-platba" class="hover:text-ink">Doprava a platba</a>
-      <a href="/obchodni-podminky" class="hover:text-ink">Obchodní podmínky</a>
-      <a href="/ochrana-osobnich-udaju" class="hover:text-ink">Ochrana osobních údajů</a>
+    <span class="flex flex-wrap justify-center gap-x-4">
+      <a href="/doprava-a-platba" class="py-2.5 hover:text-ink sm:py-0">Doprava a platba</a>
+      <a href="/obchodni-podminky" class="py-2.5 hover:text-ink sm:py-0">Obchodní podmínky</a>
+      <a href="/ochrana-osobnich-udaju" class="py-2.5 hover:text-ink sm:py-0">Ochrana osobních údajů</a>
     </span>
   </div>
 </footer>

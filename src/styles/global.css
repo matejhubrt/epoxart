@@ -177,11 +177,35 @@ a.img-zoom:hover img {
   transform: scaleX(1);
 }
 
-/* scroll reveal variants */
-html [data-reveal="scale"] {
+/* keyboard focus: a clear ring on links and buttons (mouse clicks do not show it) */
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-teal);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* "skip to content" link: hidden until it receives keyboard focus */
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 100;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-page);
+  padding: 10px 18px;
+  font-size: 14px;
+  transition: top 0.2s ease;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+/* scroll reveal variants (only with JavaScript: without it everything is simply visible) */
+html.js [data-reveal="scale"] {
   transform: scale(0.94);
 }
-html [data-reveal="scale"].is-revealed {
+html.js [data-reveal="scale"].is-revealed {
   transform: none;
 }
 
@@ -223,6 +247,14 @@ html [data-reveal="scale"].is-revealed {
     box-shadow: 0 0 0 16px rgba(31, 110, 99, 0);
   }
 }
+/* on phones the drop matches the smaller arrow circle (h-11) */
+@media (max-width: 639px) {
+  .cfg-drop {
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-top: -1.375rem;
+  }
+}
 .cfg-cta:hover .cfg-drop {
   transform: scale(14);
 }
@@ -247,11 +279,11 @@ html [data-reveal="scale"].is-revealed {
   }
 }
 /* a button that shows up as a small circle and stretches into the full pill once it scrolls into view */
-html [data-reveal="morph"] {
+html.js [data-reveal="morph"] {
   opacity: 1;
   transform: none;
 }
-[data-reveal="morph"] .morph-pill {
+.js [data-reveal="morph"] .morph-pill {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -267,11 +299,11 @@ html [data-reveal="morph"] {
   transition: width 0.6s cubic-bezier(0.65, 0, 0.2, 1) 0.2s, transform 0.35s ease 0.8s,
     opacity 0.35s ease 0.8s, box-shadow 0.3s ease, background-color 0.2s ease;
 }
-[data-reveal="morph"] .morph-pill > span {
+.js [data-reveal="morph"] .morph-pill > span {
   opacity: 0;
   transition: opacity 0.4s ease;
 }
-[data-reveal="morph"].is-revealed .morph-pill {
+.js [data-reveal="morph"].is-revealed .morph-pill {
   width: min(100%, 340px);
   transform: none;
   opacity: 1;
@@ -279,11 +311,11 @@ html [data-reveal="morph"] {
   transition: width 0.7s cubic-bezier(0.65, 0, 0.2, 1) 0.25s, transform 0.35s ease, opacity 0.35s ease,
     box-shadow 0.3s ease, background-color 0.2s ease;
 }
-[data-reveal="morph"].is-revealed .morph-pill > span {
+.js [data-reveal="morph"].is-revealed .morph-pill > span {
   opacity: 1;
   transition-delay: 0.75s;
 }
-[data-reveal="morph"].is-revealed .morph-pill:hover {
+.js [data-reveal="morph"].is-revealed .morph-pill:hover {
   transform: translateY(-2px);
 }
 
@@ -291,12 +323,12 @@ html [data-reveal="morph"] {
   html {
     scroll-behavior: auto;
   }
-  [data-reveal="morph"] .morph-pill {
+  .js [data-reveal="morph"] .morph-pill {
     width: min(100%, 340px);
     transform: none;
     opacity: 1;
   }
-  [data-reveal="morph"] .morph-pill > span {
+  .js [data-reveal="morph"] .morph-pill > span {
     opacity: 1;
   }
   *,

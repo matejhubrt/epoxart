@@ -41,6 +41,8 @@ export interface SiteImages {
   categories: Record<CategoryKey, string | null>;
   /** always 6 entries */
   instagram: (string | null)[];
+  /** link of each Instagram tile to its own post (null = the tile opens the profile); always 6 entries */
+  instagramLinks: (string | null)[];
 }
 
 export interface ShippingSettings {
@@ -195,7 +197,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       "Originální nábytek z českého masivu a prémiové pryskyřice. Každý kus je jediný svého druhu.",
     customTitle: "Navrhněte si kus, který bude jen váš.",
     customText:
-      "Vyberte dřevo, odstín pryskyřice, tvar hrany i podnoží — a my z toho vytvoříme originál.",
+      "Vyberte dřevo, odstín pryskyřice, tvar desky a směr řeky — a my z toho vytvoříme originál.",
     collectionsTitle: "Co vyrábíme",
     subStoly: "Jídelní & konferenční",
     subPrkenka: "Kuchyňská & servírovací",
@@ -214,7 +216,7 @@ export const DEFAULT_CONTENT: SiteContent = {
       "Sestavte si vlastní kus. Vyberte dřevo, odstín pryskyřice, tvar a směr řeky — náhled se mění podle vás. Na závěr nám pošlete nezávaznou poptávku.",
     aboutTitle: "Poctivé řemeslo z dílny v Čenkově.",
     aboutP1:
-      "V EpoxArt tvoříme originální designové produkty z masivního dřeva a epoxidové pryskyřice. Každý kus — ať už jde o stůl, prkénko, hodiny nebo dekoraci — je ručně vyrobený a jedinečný.",
+      "V EpoxArt tvoříme originální stoly a prkénka z masivního dřeva a epoxidové pryskyřice a kuchyňské linky na zakázku. Každý kus je ručně vyrobený a jedinečný.",
     aboutP2:
       "Spojujeme surovou přírodu s moderním designem. Používáme jen české dřevo s jasným původem a prémiové pryskyřice, které vydrží generace.",
     footerText:
@@ -233,6 +235,7 @@ export const DEFAULT_CONTENT: SiteContent = {
     about: null,
     categories: { stoly: null, prkenka: null, kuchyne: null, hodiny: null, doplnky: null },
     instagram: Array.from({ length: INSTAGRAM_SLOTS }, () => null),
+    instagramLinks: Array.from({ length: INSTAGRAM_SLOTS }, () => null),
   },
   shipping: { cost: 100, freeFrom: 0 },
   categories: { hidden: [] },
@@ -335,6 +338,13 @@ function asNumber(v: unknown, fallback: number): number {
   return typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : fallback;
 }
 
+/** A link to an Instagram post (https://www.instagram.com/...); anything else is ignored. */
+export function asInstagramPost(v: unknown): string | null {
+  if (typeof v !== "string") return null;
+  const s = v.trim();
+  return /^https:\/\/(www\.)?instagram\.com\/\S+$/i.test(s) ? s : null;
+}
+
 function asUrl(v: unknown): string | null {
   return typeof v === "string" && v.trim() !== "" ? v : null;
 }
@@ -353,6 +363,7 @@ export function mergeContent(rows: { key: string; value: unknown }[]): SiteConte
   const i = (byKey.get("images") ?? {}) as Partial<Record<keyof SiteImages, unknown>>;
   const cats = (i.categories ?? {}) as Record<string, unknown>;
   const insta = Array.isArray(i.instagram) ? i.instagram : [];
+  const instaLinks = Array.isArray(i.instagramLinks) ? i.instagramLinks : [];
   const images: SiteImages = {
     hero: asUrl(i.hero),
     about: asUrl(i.about),
@@ -364,6 +375,7 @@ export function mergeContent(rows: { key: string; value: unknown }[]): SiteConte
       doplnky: asUrl(cats.doplnky),
     },
     instagram: Array.from({ length: INSTAGRAM_SLOTS }, (_, n) => asUrl(insta[n])),
+    instagramLinks: Array.from({ length: INSTAGRAM_SLOTS }, (_, n) => asInstagramPost(instaLinks[n])),
   };
 
   const s = byKey.get("shipping") ?? {};

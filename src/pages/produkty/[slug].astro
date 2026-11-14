@@ -47,9 +47,9 @@ const jsonLd = {
 <Layout title={product.name} description={description}>
   <div class="mx-auto max-w-content px-[28px] py-12 sm:py-16">
     <nav aria-label="Drobečková navigace" class="text-[13px] text-muted">
-      <a href="/produkty" class="hover:text-teal">← Všechny produkty</a>
+      <a href="/produkty" class="inline-block py-2.5 hover:text-teal md:py-0">← Všechny produkty</a>
       <span class="mx-2 text-faintest">/</span>
-      <a href={categoryHref(product.cat)} class="hover:text-teal">{categoryLabel}</a>
+      <a href={categoryHref(product.cat)} class="inline-block py-2.5 hover:text-teal md:py-0">{categoryLabel}</a>
     </nav>
 
     <div class="mt-8 grid grid-cols-1 items-start gap-10 md:grid-cols-[1.15fr_0.85fr] md:gap-14">
