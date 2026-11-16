@@ -3,7 +3,8 @@ import Layout from "../../layouts/Layout.astro";
 import ProductBuy from "../../components/ProductBuy.tsx";
 import { getSiteData } from "../../lib/data";
 import { CATEGORY_LABELS, categoryHref, formatKc, isPersonalDelivery } from "../../lib/products";
-import { SITE_NAME, SITE_URL } from "../../lib/site";
+import { jsonLdString, SITE_NAME, SITE_URL } from "../../lib/site";
+import { IMG_FALLBACK, imgProps } from "../../lib/img";
 
 const { products, content } = await getSiteData();
 const { shipping } = content;
@@ -17,6 +18,7 @@ if (!product) {
 const related = products.filter((p) => p.cat === product.cat && p.id !== product.id).slice(0, 3);
 const categoryLabel = CATEGORY_LABELS[product.cat];
 const personal = isPersonalDelivery(product.cat);
+const PHOTO_SIZES = "(min-width: 1300px) 700px, (min-width: 768px) 57vw, 100vw";
 const description =
   product.desc.trim() ||
   `${product.name} — ručně vyrobený kus z dílny EpoxArt. ${categoryLabel}, masivní dřevo a epoxidová pryskyřice.`;
@@ -44,7 +46,12 @@ const jsonLd = {
 };
 ---
 
-<Layout title={product.name} description={description}>
+<Layout
+  title={product.name}
+  description={description}
+  image={product.image}
+  preload={product.image ? { src: product.image, sizes: PHOTO_SIZES } : null}
+>
   <div class="mx-auto max-w-content px-[28px] py-12 sm:py-16">
     <nav aria-label="Drobečková navigace" class="text-[13px] text-muted">
       <a href="/produkty" class="inline-block py-2.5 hover:text-teal md:py-0">← Všechny produkty</a>
@@ -56,10 +63,12 @@ const jsonLd = {
       <div class="img-zoom overflow-hidden rounded-[26px] bg-warm" data-reveal>
         {product.image ? (
           <img
-            src={product.image}
+            {...imgProps(product.image, PHOTO_SIZES, 1280)}
             alt={product.name}
             loading="eager"
+            fetchpriority="high"
             decoding="async"
+            onerror={IMG_FALLBACK}
             class="block aspect-[4/3] w-full object-cover"
           />
         ) : (
@@ -127,7 +136,14 @@ const jsonLd = {
             >
               <div class="img-zoom h-[220px] overflow-hidden bg-warm">
                 {p.image ? (
-                  <img src={p.image} alt={p.name} loading="lazy" decoding="async" class="h-full w-full object-cover" />
+                  <img
+                    {...imgProps(p.image, "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw", 640)}
+                    alt={p.name}
+                    loading="lazy"
+                    decoding="async"
+                    onerror={IMG_FALLBACK}
+                    class="h-full w-full object-cover"
+                  />
                 ) : (
                   <div class="hatch h-full w-full" />
                 )}
@@ -145,5 +161,5 @@ const jsonLd = {
     )}
   </div>
 
-  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <script type="application/ld+json" set:html={jsonLdString(jsonLd)} />
 </Layout>

@@ -7,7 +7,7 @@ import { PAYMENT_GATEWAY_LIVE } from "../lib/shop";
 const { content } = await getSiteData();
 const { texts } = content;
 
-const effective = "2. 11. 2026";
+const effective = "16. 11. 2026";
 ---
 
 <Layout
@@ -125,7 +125,8 @@ const effective = "2. 11. 2026";
           </li>
           <li>
             <strong>Vercel</strong> — hosting webu; při návštěvě zpracovává technické údaje
-            včetně IP adresy.
+            včetně IP adresy. Zajišťuje také anonymní měření návštěvnosti (Vercel Web Analytics,
+            viz článek 6).
           </li>
           <li>
             <strong>WEDOS</strong> — registrátor domény a poskytovatel e-mailové schránky
@@ -167,9 +168,12 @@ const effective = "2. 11. 2026";
 
       <LegalSection title="6. Soubory cookie a místní úložiště v prohlížeči" id="cookies">
         <p>
-          6.1. Tento web nepoužívá žádné marketingové ani analytické (sledovací) soubory cookie
-          a nesbírá žádná statistická data o návštěvnosti. Nepoužíváme Google Analytics, Facebook
-          Pixel ani podobné nástroje.
+          6.1. Tento web nepoužívá žádné marketingové ani sledovací soubory cookie. Abychom
+          věděli, kolik lidí web navštěvuje a které stránky čtou, používáme službu Vercel Web
+          Analytics. Ta nepoužívá cookies, nic neukládá do vašeho prohlížeče a návštěvníky
+          neidentifikuje: zaznamenává jen souhrnné údaje (navštívená stránka, odkud návštěva
+          přišla, typ zařízení a prohlížeče, země). Nepoužíváme Google Analytics, Facebook Pixel
+          ani podobné nástroje.
         </p>
         <p>6.2. Používáme pouze technicky nezbytné ukládání dat ve vašem prohlížeči:</p>
         <ul>

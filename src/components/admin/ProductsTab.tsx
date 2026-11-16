@@ -208,7 +208,7 @@ export function ProductsTab({ notify }: { notify: Notify }) {
         <div>
           <h2 className="font-display text-[32px]">Produkty</h2>
           <p className="text-sm text-muted">
-            Přidávejte, upravujte a mažte produkty. Změny se na webu objeví do několika sekund.
+            Přidávejte, upravujte a mažte produkty. Změny se na webu objeví zhruba do minuty.
           </p>
         </div>
         <Button variant="primary" onClick={() => setEditing(EMPTY)}>

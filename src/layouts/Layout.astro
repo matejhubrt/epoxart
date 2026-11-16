@@ -1,9 +1,15 @@
 ---
+import "../styles/fonts.css";
 import "../styles/global.css";
+// the two font files every page needs first (body text and headings), fetched early
+import groteskLatin from "@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url";
+import cormorantLatin from "@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2?url";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import { getSiteData } from "../lib/data";
-import { SITE_NAME, SITE_URL } from "../lib/site";
+import { jsonLdString, SITE_NAME, SITE_URL } from "../lib/site";
+import { imgSrcset, imgUrl } from "../lib/img";
+import Analytics from "@vercel/analytics/astro";
 
 interface Props {
   title: string;
@@ -12,18 +18,57 @@ interface Props {
   bare?: boolean;
   /** hide from search engines without stripping nav/footer (e.g. the 404 page) */
   noindex?: boolean;
+  /** absolute address of the photo shown when the page is shared (default: /og-image.png) */
+  image?: string | null;
+  /** the page's main photo, fetched before anything else (same `sizes` as on its <img>) */
+  preload?: { src: string; sizes: string } | null;
+  /** add the business card for search engines (name, address, phone) — home and contact page */
+  business?: boolean;
 }
 const {
   title,
   description = "EpoxArt — ruční výroba nábytku a doplňků z masivu a epoxidové pryskyřice.",
   bare = false,
   noindex = false,
+  image = null,
+  preload = null,
+  business = false,
 } = Astro.props;
 
 const { content } = bare ? { content: null } : await getSiteData();
 
 const canonicalUrl = new URL(Astro.url.pathname, SITE_URL).toString();
-const ogImageUrl = new URL("/og-image.png", SITE_URL).toString();
+const ogImageUrl = image ?? new URL("/og-image.png", SITE_URL).toString();
+const preloadSrcset = preload ? imgSrcset(preload.src) : undefined;
+
+// "Čenkov 163, 262 23" -> street "Čenkov 163", postal code "262 23", town "Čenkov"
+function businessJsonLd() {
+  if (!content) return null;
+  const t = content.texts;
+  const [street = "", rest = ""] = t.address.split(",").map((s) => s.trim());
+  const postalCode = rest.match(/\d{3}\s?\d{2}/)?.[0];
+  const town = rest.replace(/\d{3}\s?\d{2}/, "").trim() || street.replace(/\s+\d+.*$/, "");
+  return {
+    "@context": "https://schema.org",
+    "@type": "FurnitureStore",
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: new URL("/icon-512.png", SITE_URL).toString(),
+    ...(content.images.hero ? { image: content.images.hero } : {}),
+    telephone: t.phone1,
+    email: t.email,
+    founder: { "@type": "Person", name: t.owner },
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: street,
+      ...(postalCode ? { postalCode } : {}),
+      addressLocality: town,
+      addressCountry: "CZ",
+    },
+    sameAs: [t.instagram, t.facebook].filter(Boolean),
+  };
+}
+const businessLd = business ? businessJsonLd() : null;
 const pageTitle = `${title} · ${SITE_NAME}`;
 ---
 
@@ -46,6 +91,7 @@ const pageTitle = `${title} · ${SITE_NAME}`;
     <meta name="description" content={description} />
     {(bare || noindex) && <meta name="robots" content="noindex, nofollow" />}
     <title>{pageTitle}</title>
+    {businessLd && <script type="application/ld+json" set:html={jsonLdString(businessLd)} />}
 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE_NAME} />
@@ -54,20 +100,27 @@ const pageTitle = `${title} · ${SITE_NAME}`;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={ogImageUrl} />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    {!image && <meta property="og:image:width" content="1200" />}
+    {!image && <meta property="og:image:height" content="630" />}
 
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Space+Grotesk:wght@300..700&family=Space+Mono:wght@400;700&display=swap"
-      rel="stylesheet"
-    />
+    {preload && (
+      <link
+        rel="preload"
+        as="image"
+        href={imgUrl(preload.src, 1920)}
+        imagesrcset={preloadSrcset}
+        imagesizes={preloadSrcset ? preload.sizes : undefined}
+        fetchpriority="high"
+      />
+    )}
+
+    <link rel="preload" as="font" type="font/woff2" href={groteskLatin} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={cormorantLatin} crossorigin />
   </head>
   <body class="min-h-screen bg-page" data-bare={bare ? "1" : undefined}>
     <a href="#obsah" class="skip-link">Přeskočit na obsah</a>
@@ -76,6 +129,8 @@ const pageTitle = `${title} · ${SITE_NAME}`;
       <slot />
     </main>
     {content && <Footer texts={content.texts} />}
+    {/* anonymous visit counting, no cookies (not on the admin pages) */}
+    {!bare && <Analytics />}
 
     <script>
       const seen = new WeakSet<Element>();

@@ -1,5 +1,8 @@
 ---
 import { MAX_GALLERY_PHOTOS } from "../lib/content";
+import { IMG_FALLBACK, imgProps, imgUrl } from "../lib/img";
+
+const GRID_SIZES = "(min-width: 768px) 33vw, 50vw";
 
 interface Props {
   photos: string[];
@@ -32,10 +35,12 @@ const { photos, editKey, emptyText, altPrefix, class: className = "" } = Astro.p
         class="block aspect-[4/3] w-full cursor-zoom-in overflow-hidden"
       >
         <img
-          src={url}
+          {...imgProps(url, GRID_SIZES, 640)}
+          data-full={imgUrl(url, 1920)}
           alt={`${altPrefix}, ${i + 1}`}
           loading={i < 6 ? "eager" : "lazy"}
           decoding="async"
+          onerror={IMG_FALLBACK}
           class="h-full w-full object-cover"
         />
       </button>
@@ -69,7 +74,11 @@ const { photos, editKey, emptyText, altPrefix, class: className = "" } = Astro.p
 
   const urls = () =>
     Array.from(grid?.querySelectorAll<HTMLElement>("[data-gallery-item]") ?? [])
-      .map((f) => f.querySelector("img")?.getAttribute("src") ?? "")
+      // the big version for the lightbox; photos the editor just added only have their src
+      .map((f) => {
+        const img = f.querySelector("img");
+        return img?.dataset.full || img?.dataset.src || img?.getAttribute("src") || "";
+      })
       .filter(Boolean);
 
   function show(i: number) {

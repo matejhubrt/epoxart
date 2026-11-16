@@ -9,6 +9,7 @@ import {
   type WoodInfo,
 } from "../lib/content";
 import { PHONE_PATTERN, submitInquiry } from "../lib/inquiries";
+import { imgPropsReact, onImgError } from "../lib/img";
 
 const SHAPES = ["Obdélník", "Oválné", "Čtverec", "Kulaté"] as const;
 const RIVERS = ["Podél", "Napříč", "Diagonálně", "U kraje"] as const;
@@ -711,7 +712,10 @@ function WoodGuide({
         className="card-in grid grid-cols-1 items-center gap-6 pt-7 md:grid-cols-[1fr_1.1fr] md:gap-12"
       >
         <img
-          src={info.photo ?? `/drevo/${shown}.jpg`}
+          {...(info.photo
+            ? imgPropsReact(info.photo, "(min-width: 768px) 45vw, 100vw", 960)
+            : { src: `/drevo/${shown}.jpg` })}
+          onError={onImgError}
           alt={`Vzorek dřeva: ${WOOD_LABELS[shown]}`}
           width={640}
           height={400}

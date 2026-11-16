@@ -3,6 +3,7 @@ import { useStore } from "@nanostores/react";
 import { $cart, setQty } from "../lib/cart";
 import { formatKc, type Product } from "../lib/products";
 import { calcTotals } from "../lib/checkout";
+import { imgUrl, onImgError } from "../lib/img";
 import CheckoutProgress from "./CheckoutProgress";
 import type { ShippingSettings } from "../lib/content";
 
@@ -84,7 +85,7 @@ export default function CartView({
             <div key={id} className="flex items-center gap-4 rounded-[20px] bg-surface p-[18px]">
               <div className="hatch h-[104px] w-[104px] shrink-0 overflow-hidden rounded-2xl">
                 {p.image && (
-                  <img src={p.image} alt={p.name} className="h-full w-full object-cover" />
+                  <img src={imgUrl(p.image, 320)} data-src={p.image} onError={onImgError} alt={p.name} className="h-full w-full object-cover" />
                 )}
               </div>
               <div className="min-w-0 flex-1">

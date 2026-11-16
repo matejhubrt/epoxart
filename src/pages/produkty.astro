@@ -22,6 +22,9 @@ const initialCat = visibleCategories.find((c) => c === catParam) ?? "vse";
   <div class="mx-auto max-w-content px-[28px] py-16">
     <p class="font-mono text-xs tracking-[0.28em] text-amber">PRODUKTY</p>
     <h1 data-edit-text="productsTitle" class="mt-4 font-display text-[44px] font-medium sm:text-[60px]">{texts.productsTitle}</h1>
+    <p data-edit-text="productsText" class="mt-4 max-w-[640px] text-[15px] leading-relaxed text-body">
+      {texts.productsText}
+    </p>
 
     <div class="mt-10">
       <ProductGrid

@@ -2,4 +2,4 @@ User-agent: *
 Disallow: /admin
 Allow: /
 
-Sitemap: https://www.epoxart.cz/sitemap-index.xml
+Sitemap: https://www.epoxart.cz/sitemap.xml

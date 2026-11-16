@@ -1,5 +1,6 @@
 ---
 import Hatch from "./Hatch.astro";
+import { IMG_FALLBACK, imgProps } from "../lib/img";
 
 interface Props {
   src?: string | null;
@@ -8,18 +9,38 @@ interface Props {
   glow?: boolean;
   class?: string;
   eager?: boolean;
+  /** the most important photo of the page (hero): loaded first */
+  priority?: boolean;
+  /** how wide the photo is shown, for the browser to pick a size (like the HTML sizes attribute) */
+  sizes?: string;
+  /** width in px the photo is shown at on a wide screen (picks the default src) */
+  width?: number;
   /** key of the editable site photo (lets the logged-in owner replace it in place) */
   edit?: string;
 }
-const { src, alt = "", label, glow = false, class: className = "", eager = false, edit } = Astro.props;
+const {
+  src,
+  alt = "",
+  label,
+  glow = false,
+  class: className = "",
+  eager = false,
+  priority = false,
+  sizes = "100vw",
+  width = 960,
+  edit,
+} = Astro.props;
+const img = src ? imgProps(src, sizes, width) : null;
 ---
 
 {src ? (
   <img
-    src={src}
+    {...img}
     alt={alt}
-    loading={eager ? "eager" : "lazy"}
-    decoding="async"
+    loading={eager || priority ? "eager" : "lazy"}
+    fetchpriority={priority ? "high" : undefined}
+    decoding={priority ? "sync" : "async"}
+    onerror={IMG_FALLBACK}
     data-edit-image={edit}
     class:list={["block w-full object-cover", className]}
   />

@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { CATEGORY_KEYS, CATEGORY_LABELS, formatKc, type CategoryKey, type Product } from "../lib/products";
 import { addToCart } from "../lib/cart";
+import { imgPropsReact, onImgError } from "../lib/img";
 
 type CatFilter = "vse" | CategoryKey;
 
@@ -110,7 +111,8 @@ export default function ProductGrid({
             >
               {p.image && (
                 <img
-                  src={p.image}
+                  {...imgPropsReact(p.image, "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw", 640)}
+                  onError={onImgError}
                   alt={p.name}
                   loading="lazy"
                   decoding="async"

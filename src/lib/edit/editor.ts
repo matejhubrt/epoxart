@@ -88,13 +88,13 @@ const CSS = `
 .ea-on [data-edit-text]:empty::before{content:"(prázdné – klikněte a napište text)";opacity:.55}
 .ea-on [data-edit-text].ea-changed{outline-color:rgba(200,138,58,.9)}
 .ea-on [data-edit-image]{cursor:pointer}
-.ea-badge{position:absolute;top:12px;right:12px;z-index:30;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#2b2420;color:#faf7f1;padding:9px 16px;font:500 13px/1 "Space Grotesk",system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.28)}
+.ea-badge{position:absolute;top:12px;right:12px;z-index:30;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#2b2420;color:#faf7f1;padding:9px 16px;font:500 13px/1 "Space Grotesk Variable","Space Grotesk",system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.28)}
 .ea-badge:hover{background:#1f6e63}
 .ea-badge[disabled]{opacity:.7;cursor:progress}
 .ea-badge.ea-link{top:auto;right:auto;bottom:10px;left:10px;padding:7px 12px;font-size:12px}
 .ea-badge.ea-link.ea-set{background:#1f6e63}
 .ea-fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.ea-bar{position:fixed;left:0;right:0;margin-inline:auto;width:fit-content;bottom:16px;z-index:1000;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;max-width:calc(100vw - 24px);border-radius:26px;background:#2b2420;color:#faf7f1;padding:10px 14px 10px 20px;font:400 13px/1.3 "Space Grotesk",system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+.ea-bar{position:fixed;left:0;right:0;margin-inline:auto;width:fit-content;bottom:16px;z-index:1000;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;max-width:calc(100vw - 24px);border-radius:26px;background:#2b2420;color:#faf7f1;padding:10px 14px 10px 20px;font:400 13px/1.3 "Space Grotesk Variable","Space Grotesk",system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .ea-bar a{color:#d8c9b0;text-decoration:underline;text-underline-offset:3px}
 .ea-title{font-weight:600;letter-spacing:.04em}
 .ea-status{opacity:.85;min-width:120px}
@@ -104,12 +104,12 @@ const CSS = `
 .ea-btn.ea-primary{background:#1f6e63;border-color:#1f6e63}
 .ea-btn.ea-primary:hover:not([disabled]){background:#2a8576}
 .ea-tools{position:absolute;top:10px;right:10px;z-index:5;display:flex;gap:4px}
-.ea-tool{width:28px;height:28px;border:0;border-radius:50%;background:#2b2420;color:#faf7f1;font:500 13px/1 "Space Grotesk",system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.ea-tool{width:28px;height:28px;border:0;border-radius:50%;background:#2b2420;color:#faf7f1;font:500 13px/1 "Space Grotesk Variable","Space Grotesk",system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .ea-tool:hover{background:#1f6e63}
 .ea-tool.ea-del:hover{background:#865b4b}
-.ea-add{min-height:130px;border:2px dashed rgba(31,110,99,.55);border-radius:20px;background:transparent;color:#1f6e63;font:500 14px/1.2 "Space Grotesk",system-ui,sans-serif;cursor:pointer}
+.ea-add{min-height:130px;border:2px dashed rgba(31,110,99,.55);border-radius:20px;background:transparent;color:#1f6e63;font:500 14px/1.2 "Space Grotesk Variable","Space Grotesk",system-ui,sans-serif;cursor:pointer}
 .ea-add:hover{background:rgba(31,110,99,.08);border-color:#1f6e63}
-.ea-pill{position:fixed;right:16px;bottom:16px;z-index:1000;border:0;border-radius:999px;background:#2b2420;color:#faf7f1;padding:11px 18px;font:500 13px/1 "Space Grotesk",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.3);opacity:.92}
+.ea-pill{position:fixed;right:16px;bottom:16px;z-index:1000;border:0;border-radius:999px;background:#2b2420;color:#faf7f1;padding:11px 18px;font:500 13px/1 "Space Grotesk Variable","Space Grotesk",system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.3);opacity:.92}
 .ea-pill:hover{background:#1f6e63;opacity:1}
 `;
 
@@ -650,7 +650,7 @@ export function startEditing() {
       instaLinkChanges.clear();
       refreshChangedMarks();
       saving = false;
-      say("Uloženo. Na webu se změny objeví do několika sekund.");
+      say("Uloženo. Na webu se změny objeví zhruba do minuty.");
     } catch (e) {
       saving = false;
       say(e instanceof Error ? e.message : "Uložení se nezdařilo.", true);

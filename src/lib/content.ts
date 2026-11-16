@@ -16,6 +16,8 @@ export interface SiteTexts {
   aboutP2: string;
   aboutCtaTitle: string;
   productsTitle: string;
+  /** short introduction under the heading of the products page (also read by search engines) */
+  productsText: string;
   contactTitle: string;
   configTitle: string;
   configText: string;
@@ -204,6 +206,8 @@ export const DEFAULT_CONTENT: SiteContent = {
     subKuchyne: "Z laminátových desek",
     aboutCtaTitle: "Máte nápad? Pojďme ho vyrobit.",
     productsTitle: "Naše produkty",
+    productsText:
+      "Ručně vyráběné stoly z masivního dřeva a epoxidové pryskyřice, kuchyňská a servírovací prkénka a kuchyňské linky na zakázku. Hledáte river stůl nebo epoxidový stůl na míru přesně do vašeho prostoru? Navrhněte si ho v konfigurátoru.",
     contactTitle: "Ozvěte se nám",
     kitchenTitle: "Kuchyně na zakázku",
     kitchenText:

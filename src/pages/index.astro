@@ -39,6 +39,9 @@ const heroPhoto = Boolean(images.hero);
 
 <Layout
   title="Úvod"
+  business
+  image={images.hero}
+  preload={images.hero ? { src: images.hero, sizes: "(min-width: 1300px) 1240px, 100vw" } : null}
   description="EpoxArt — ruční výroba originálních stolů, prkének a kuchyňských linek z masivního dřeva, epoxidové pryskyřice a laminátových desek. Navrhněte si stůl na míru v konfigurátoru."
 >
   <div class="mx-auto max-w-content px-[28px] pt-[28px]">
@@ -48,7 +51,9 @@ const heroPhoto = Boolean(images.hero);
         alt="Ruční river stůl z masivního dřeva s epoxidovou pryskyřicí od EpoxArt"
         glow
         class="kenburns absolute inset-0 h-full"
-        eager
+        priority
+        sizes="(min-width: 1300px) 1240px, 100vw"
+        width={1920}
         edit="hero"
       />
       {heroPhoto && (
@@ -124,6 +129,8 @@ const heroPhoto = Boolean(images.hero);
                 alt={c.label}
                 label={c.label}
                 edit={`cat:${c.cat}`}
+                sizes="(min-width: 768px) 33vw, 100vw"
+                width={640}
                 class="h-full"
               />
             </div>
@@ -203,6 +210,8 @@ const heroPhoto = Boolean(images.hero);
             src={src}
             alt={`Ukázka práce EpoxArt na Instagramu, fotka ${i + 1}`}
             edit={`insta:${i}`}
+            sizes="(min-width: 768px) 16vw, 33vw"
+            width={320}
             class="h-full w-full"
           />
         </a>

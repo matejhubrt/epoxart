@@ -425,7 +425,7 @@ export function SettingsTab({ notify }: { notify: Notify }) {
       setOrigConf(cleaned);
       setOrigShip(shipping);
       setOrigHidden(hidden);
-      notify("Nastavení uloženo.");
+      notify("Nastavení uloženo. Na webu se objeví zhruba do minuty.");
     } catch (e) {
       notify(e instanceof Error ? e.message : "Uložení se nezdařilo.", "error");
     } finally {

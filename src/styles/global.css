@@ -29,7 +29,7 @@
   --color-selection: #d8c9b0;
 
   --font-display: "Cormorant Garamond", serif;
-  --font-sans: "Space Grotesk", sans-serif;
+  --font-sans: "Space Grotesk Variable", "Space Grotesk", sans-serif;
   --font-mono: "Space Mono", monospace;
 
   --container-content: 1240px;

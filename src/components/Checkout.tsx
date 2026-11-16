@@ -16,6 +16,7 @@ import {
 import { formatKc, type Product } from "../lib/products";
 import type { ShippingSettings } from "../lib/content";
 import { PAYMENT_GATEWAY_LIVE } from "../lib/shop";
+import { imgUrl, onImgError } from "../lib/img";
 import CheckoutProgress from "./CheckoutProgress";
 
 const stepFromHash = (): number => {
@@ -78,7 +79,15 @@ function Summary({
         {totals.lines.map((l) => (
           <li key={l.product.id} className="flex items-center gap-3">
             <div className="hatch h-12 w-12 shrink-0 overflow-hidden rounded-lg">
-              {l.product.image && <img src={l.product.image} alt="" className="h-full w-full object-cover" />}
+              {l.product.image && (
+                <img
+                  src={imgUrl(l.product.image, 320)}
+                  data-src={l.product.image}
+                  onError={onImgError}
+                  alt=""
+                  className="h-full w-full object-cover"
+                />
+              )}
             </div>
             <div className="min-w-0 flex-1">
               <div className="truncate text-sm">{l.product.name}</div>
