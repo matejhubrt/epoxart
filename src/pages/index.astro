@@ -147,8 +147,6 @@ const heroPhoto = Boolean(images.hero);
     </section>
   )}
 
-  <OrderSteps steps={content.blocks.order} />
-
   <InfoCards listKey="why" cards={content.blocks.why} reveal />
 
   <section class="mx-auto max-w-content px-[28px] py-16">
@@ -186,6 +184,8 @@ const heroPhoto = Boolean(images.hero);
       </div>
     </div>
   </section>
+
+  <OrderSteps steps={content.blocks.order} />
 
   <Reviews reviews={content.blocks.reviews} />
 
