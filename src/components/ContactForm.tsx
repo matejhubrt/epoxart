@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { submitInquiry } from "../lib/inquiries";
+import { PHONE_PATTERN, submitInquiry } from "../lib/inquiries";
 
 // Real visitors need at least this long to read the form and type into it;
 // a submission faster than this is almost certainly a bot script.
@@ -47,6 +47,9 @@ export default function ContactForm({
       kind: "contact",
       name: String(f.get("name") ?? "").trim(),
       email: String(f.get("email") ?? "").trim(),
+      phone: String(f.get("phone") ?? "").trim(),
+      website: String(f.get("website") ?? ""),
+      elapsedMs: Date.now() - mountedAt.current,
       subject: String(f.get("subject") ?? "").trim(),
       message: String(f.get("message") ?? "").trim(),
     });
@@ -71,7 +74,18 @@ export default function ContactForm({
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <input required name="name" maxLength={200} type="text" placeholder="Jméno" className={input} />
         <input required name="email" maxLength={320} type="email" placeholder="E-mail" className={input} />
-        <input ref={subjectRef} defaultValue={subject} name="subject" maxLength={300} type="text" placeholder="Předmět" className={`${input} sm:col-span-2`} />
+        <input
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          maxLength={20}
+          pattern={PHONE_PATTERN}
+          title="Telefon, např. +420 777 123 456"
+          placeholder="Telefon (nepovinné)"
+          className={input}
+        />
+        <input ref={subjectRef} defaultValue={subject} name="subject" maxLength={300} type="text" placeholder="Předmět" className={input} />
         <textarea
           required
           name="message"
@@ -103,6 +117,13 @@ export default function ContactForm({
       >
         {status === "sending" ? "ODESÍLÁM…" : submitLabel}
       </button>
+      <p className="mt-4 text-xs leading-relaxed text-muted">
+        Odesláním formuláře berete na vědomí zpracování osobních údajů podle{" "}
+        <a href="/ochrana-osobnich-udaju" className="underline underline-offset-2 hover:text-teal">
+          zásad ochrany osobních údajů
+        </a>
+        .
+      </p>
     </form>
   );
 }

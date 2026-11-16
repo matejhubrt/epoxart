@@ -8,7 +8,7 @@ import {
   type WoodId,
   type WoodInfo,
 } from "../lib/content";
-import { submitInquiry } from "../lib/inquiries";
+import { PHONE_PATTERN, submitInquiry } from "../lib/inquiries";
 
 const SHAPES = ["Obdélník", "Oválné", "Čtverec", "Kulaté"] as const;
 const RIVERS = ["Podél", "Napříč", "Diagonálně", "U kraje"] as const;
@@ -239,6 +239,9 @@ function InquiryForm({ cfg }: { cfg: Config }) {
       kind: "custom",
       name: String(f.get("name") ?? "").trim(),
       email: String(f.get("email") ?? "").trim(),
+      phone: String(f.get("phone") ?? "").trim(),
+      website: String(f.get("website") ?? ""),
+      elapsedMs: Date.now() - mountedAt.current,
       message: String(f.get("message") ?? "").trim(),
       config: {
         wood: WOOD_LABELS[cfg.wood],
@@ -276,6 +279,17 @@ function InquiryForm({ cfg }: { cfg: Config }) {
       <div className="mt-5 flex flex-col gap-3">
         <input required name="name" maxLength={200} type="text" placeholder="Jméno" className={input} />
         <input required name="email" maxLength={320} type="email" placeholder="E-mail" className={input} />
+        <input
+          name="phone"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          maxLength={20}
+          pattern={PHONE_PATTERN}
+          title="Telefon, např. +420 777 123 456"
+          placeholder="Telefon (nepovinné)"
+          className={input}
+        />
         <textarea
           name="message"
           maxLength={5000}
@@ -303,6 +317,13 @@ function InquiryForm({ cfg }: { cfg: Config }) {
         >
           {status === "sending" ? "ODESÍLÁM…" : "ODESLAT POPTÁVKU"}
         </button>
+        <p className="text-xs leading-relaxed text-muted">
+          Odesláním formuláře berete na vědomí zpracování osobních údajů podle{" "}
+          <a href="/ochrana-osobnich-udaju" className="underline underline-offset-2 hover:text-teal">
+            zásad ochrany osobních údajů
+          </a>
+          .
+        </p>
       </div>
     </form>
   );

@@ -6,14 +6,9 @@ import {
   type Inquiry,
 } from "../../lib/admin/api";
 import { Button, type Notify } from "./ui";
+import { CONFIG_LABELS } from "../../lib/inquiries";
+import { phoneHref } from "../../lib/content";
 
-const CONFIG_LABELS: [string, string][] = [
-  ["wood", "Dřevo"],
-  ["resin", "Pryskyřice"],
-  ["shape", "Tvar"],
-  ["river", "Směr řeky"],
-  ["size", "Rozměr"],
-];
 
 function formatDate(iso: string): string {
   return new Date(iso).toLocaleString("cs-CZ", { dateStyle: "medium", timeStyle: "short" });
@@ -98,6 +93,11 @@ export function InboxTab({ notify, onChanged }: { notify: Notify; onChanged: () 
               <a href={`mailto:${q.email}`} className="text-sm text-teal hover:underline">
                 {q.email}
               </a>
+              {q.phone && (
+                <a href={phoneHref(q.phone)} className="ml-4 text-sm text-teal hover:underline">
+                  {q.phone}
+                </a>
+              )}
               {q.subject && <div className="mt-3 text-sm font-medium">{q.subject}</div>}
               {q.message && (
                 <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-body">{q.message}</p>

@@ -1,34 +1,42 @@
-import { getSupabase } from "./supabase";
-
 export interface InquiryInput {
   kind: "contact" | "custom";
   name: string;
   email: string;
+  phone?: string;
   subject?: string;
   message?: string;
   config?: Record<string, string>;
+  /** hidden "website" field: only bots fill it in */
+  website?: string;
+  /** how long the form was open before sending (ms); very fast = a bot script */
+  elapsedMs?: number;
 }
 
+/** How the configurator fields are called in the admin inbox and in the e-mails. */
+export const CONFIG_LABELS: [string, string][] = [
+  ["wood", "Dřevo"],
+  ["resin", "Pryskyřice"],
+  ["shape", "Tvar"],
+  ["river", "Směr řeky"],
+  ["size", "Rozměr"],
+];
+
+/** Same rule as the order form: optional +, then 9 to 16 digits or spaces. */
+export const PHONE_PATTERN = "\\+?[0-9 ]{9,16}";
+
 /**
- * Stores an inquiry so the owner can read it in the admin inbox.
- * While Supabase is not configured this is a no-op that reports success,
- * so the public forms behave exactly like the original prototype.
+ * Sends an inquiry to the server (`/api/poptavka`), which stores it for the admin inbox
+ * and e-mails it to the owner, with a confirmation to the visitor.
  */
 export async function submitInquiry(input: InquiryInput): Promise<{ ok: boolean }> {
-  const supabase = getSupabase();
-  if (!supabase) return { ok: true };
-
-  const { error } = await supabase.from("inquiries").insert({
-    kind: input.kind,
-    name: input.name.trim().slice(0, 200),
-    email: input.email.trim().slice(0, 320),
-    subject: input.subject?.trim().slice(0, 300) || null,
-    message: input.message?.trim().slice(0, 5000) || null,
-    config: input.config ?? null,
-  });
-  if (error) {
-    console.error("[submitInquiry]", error.message);
+  try {
+    const res = await fetch("/api/poptavka", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(input),
+    });
+    return { ok: res.ok };
+  } catch {
     return { ok: false };
   }
-  return { ok: true };
 }

@@ -95,6 +95,9 @@ create table if not exists public.inquiries (
   is_read boolean not null default false,
   created_at timestamptz not null default now()
 );
+-- optional phone number from the forms (added after the first launch)
+alter table public.inquiries add column if not exists phone text
+  check (phone is null or char_length(phone) <= 40);
 alter table public.inquiries enable row level security;
 
 -- Visitors may only INSERT. They can never read anyone's messages.

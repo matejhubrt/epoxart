@@ -13,6 +13,7 @@ export interface Inquiry {
   kind: "contact" | "custom";
   name: string;
   email: string;
+  phone: string | null;
   subject: string | null;
   message: string | null;
   config: Record<string, string> | null;
@@ -139,6 +140,7 @@ export async function fetchInquiries(): Promise<Inquiry[]> {
     kind: r.kind,
     name: String(r.name ?? ""),
     email: String(r.email ?? ""),
+    phone: r.phone ?? null,
     subject: r.subject ?? null,
     message: r.message ?? null,
     config: r.config ?? null,
