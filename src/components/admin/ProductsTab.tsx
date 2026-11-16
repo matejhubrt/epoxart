@@ -1,5 +1,14 @@
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { CATEGORY_KEYS, CATEGORY_LABELS, formatKc, type CategoryKey } from "../../lib/products";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  CATEGORY_KEYS,
+  CATEGORY_LABELS,
+  formatKc,
+  MAX_PRODUCT_PHOTOS,
+  MAX_PRODUCT_SPECS,
+  SPEC_PRESETS,
+  type CategoryKey,
+  type ProductSpec,
+} from "../../lib/products";
 import {
   deleteProduct,
   fetchContent,
@@ -10,7 +19,7 @@ import {
   type AdminProduct,
   type ProductDraft,
 } from "../../lib/admin/api";
-import { removeImageByUrl } from "../../lib/admin/media";
+import { removeImageByUrl, uploadImage } from "../../lib/admin/media";
 import { Button, Field, ImageField, inputCls, type Notify } from "./ui";
 
 const EMPTY: ProductDraft = {
@@ -19,8 +28,185 @@ const EMPTY: ProductDraft = {
   desc: "",
   price: null,
   image: null,
+  images: [],
+  specs: [],
   visible: true,
 };
+
+/** Further photos of a product: thumbnails on its page. Upload, reorder, remove. */
+function ExtraPhotos({
+  value,
+  onChange,
+  uploaded,
+  notify,
+}: {
+  value: string[];
+  onChange: (next: string[]) => void;
+  /** every photo uploaded during this edit (removed from storage again on cancel) */
+  uploaded: string[];
+  notify: Notify;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const [busy, setBusy] = useState(false);
+  const room = MAX_PRODUCT_PHOTOS - value.length;
+
+  async function onFiles(files: FileList | null) {
+    if (!files || files.length === 0) return;
+    setBusy(true);
+    const added: string[] = [];
+    try {
+      for (const file of Array.from(files).slice(0, room)) {
+        const url = await uploadImage("products", file);
+        uploaded.push(url);
+        added.push(url);
+      }
+    } catch (e) {
+      notify(e instanceof Error ? e.message : "Nahrání se nezdařilo.", "error");
+    } finally {
+      if (added.length) onChange([...value, ...added]);
+      setBusy(false);
+      if (input.current) input.current.value = "";
+    }
+  }
+
+  const move = (i: number, d: -1 | 1) => {
+    const next = [...value];
+    [next[i], next[i + d]] = [next[i + d], next[i]];
+    onChange(next);
+  };
+
+  return (
+    <div>
+      <div className="mb-1.5 text-[11px] tracking-[0.12em] text-brown-link">DALŠÍ FOTKY</div>
+      <p className="mb-3 text-xs text-muted">
+        Zobrazí se jako náhledy pod hlavní fotkou na stránce produktu (nejvýše {MAX_PRODUCT_PHOTOS}).
+      </p>
+      <div className="grid grid-cols-3 gap-3 sm:grid-cols-4">
+        {value.map((url, i) => (
+          <div key={url} className="relative overflow-hidden rounded-xl bg-warm">
+            <img src={url} alt="" className="aspect-square w-full object-cover" />
+            <div className="absolute inset-x-1 bottom-1 flex justify-between gap-1">
+              <button
+                type="button"
+                aria-label="Posunout doleva"
+                disabled={i === 0}
+                onClick={() => move(i, -1)}
+                className="h-7 w-7 rounded-full bg-ink/80 text-xs text-page disabled:opacity-30"
+              >
+                ←
+              </button>
+              <button
+                type="button"
+                aria-label="Odebrat fotku"
+                onClick={() => onChange(value.filter((u) => u !== url))}
+                className="h-7 w-7 rounded-full bg-ink/80 text-xs text-page hover:bg-danger"
+              >
+                ✕
+              </button>
+              <button
+                type="button"
+                aria-label="Posunout doprava"
+                disabled={i === value.length - 1}
+                onClick={() => move(i, 1)}
+                className="h-7 w-7 rounded-full bg-ink/80 text-xs text-page disabled:opacity-30"
+              >
+                →
+              </button>
+            </div>
+          </div>
+        ))}
+        {room > 0 && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => input.current?.click()}
+            className="flex aspect-square items-center justify-center rounded-xl border-2 border-dashed border-teal/50 text-sm text-teal hover:bg-teal-wash disabled:opacity-60"
+          >
+            {busy ? "Nahrávám…" : "+ Přidat"}
+          </button>
+        )}
+      </div>
+      <input
+        ref={input}
+        type="file"
+        accept="image/*"
+        multiple
+        className="hidden"
+        onChange={(e) => onFiles(e.target.files)}
+      />
+    </div>
+  );
+}
+
+/** Parameters table (name + value) with the usual names offered. */
+function SpecsEditor({ value, onChange }: { value: ProductSpec[]; onChange: (next: ProductSpec[]) => void }) {
+  const set = (i: number, patch: Partial<ProductSpec>) =>
+    onChange(value.map((s, n) => (n === i ? { ...s, ...patch } : s)));
+  const unused = SPEC_PRESETS.filter((p) => !value.some((s) => s.label.trim() === p));
+  return (
+    <div>
+      <div className="mb-1.5 text-[11px] tracking-[0.12em] text-brown-link">PARAMETRY</div>
+      <p className="mb-3 text-xs text-muted">
+        Tabulka pod popisem, např. Rozměry: 200 × 90 × 4 cm. Prázdné řádky se neuloží.
+      </p>
+      <datalist id="spec-presets">
+        {SPEC_PRESETS.map((p) => (
+          <option key={p} value={p} />
+        ))}
+      </datalist>
+      <div className="flex flex-col gap-2">
+        {value.map((s, i) => (
+          <div key={i} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)_auto] gap-2">
+            <input
+              list="spec-presets"
+              maxLength={40}
+              value={s.label}
+              placeholder="Název"
+              onChange={(e) => set(i, { label: e.target.value })}
+              className={inputCls}
+            />
+            <input
+              maxLength={200}
+              value={s.value}
+              placeholder="Hodnota"
+              onChange={(e) => set(i, { value: e.target.value })}
+              className={inputCls}
+            />
+            <button
+              type="button"
+              aria-label="Odebrat parametr"
+              onClick={() => onChange(value.filter((_, n) => n !== i))}
+              className="px-2 text-muted hover:text-danger"
+            >
+              ✕
+            </button>
+          </div>
+        ))}
+      </div>
+      {value.length < MAX_PRODUCT_SPECS && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {unused.map((p) => (
+            <button
+              key={p}
+              type="button"
+              onClick={() => onChange([...value, { label: p, value: "" }])}
+              className="rounded-full border border-border-2 px-3 py-1.5 text-xs text-body hover:border-teal hover:text-teal"
+            >
+              + {p}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => onChange([...value, { label: "", value: "" }])}
+            className="rounded-full border border-dashed border-border-2 px-3 py-1.5 text-xs text-body hover:border-teal hover:text-teal"
+          >
+            + Vlastní
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function ProductForm({
   initial,
@@ -38,6 +224,9 @@ function ProductForm({
   const [desc, setDesc] = useState(initial.desc);
   const [price, setPrice] = useState(initial.price === null ? "" : String(initial.price));
   const [image, setImage] = useState<string | null>(initial.image);
+  const [images, setImages] = useState<string[]>(initial.images);
+  const [specs, setSpecs] = useState<ProductSpec[]>(initial.specs);
+  const uploadedExtra = useRef<string[]>([]).current;
   const [visible, setVisible] = useState(initial.visible);
   const [busy, setBusy] = useState(false);
 
@@ -51,7 +240,9 @@ function ProductForm({
     }
     setBusy(true);
     try {
-      await onSave({ id: initial.id, name, cat, desc, price: parsed, image, visible });
+      await onSave({ id: initial.id, name, cat, desc, price: parsed, image, images, specs, visible });
+      // photos uploaded in this edit and removed again before saving are not needed
+      for (const url of uploadedExtra) if (!images.includes(url)) removeImageByUrl(url);
     } finally {
       setBusy(false);
     }
@@ -90,10 +281,13 @@ function ProductForm({
               ))}
             </select>
           </Field>
-          <Field label="POPIS" hint="Krátká věta, zobrazí se pod názvem.">
+          <Field
+            label="POPIS"
+            hint="První věta se ukáže v přehledu produktů. Na stránce produktu se zobrazí celý text; odstavce oddělte prázdným řádkem."
+          >
             <textarea
-              rows={3}
-              maxLength={600}
+              rows={6}
+              maxLength={2000}
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
               className={inputCls}
@@ -119,6 +313,8 @@ function ProductForm({
             notify={notify}
             ratio="aspect-[16/10]"
           />
+          <ExtraPhotos value={images} onChange={setImages} uploaded={uploadedExtra} notify={notify} />
+          <SpecsEditor value={specs} onChange={setSpecs} />
           <label className="flex items-center gap-2.5 text-sm">
             <input
               type="checkbox"
@@ -135,6 +331,7 @@ function ProductForm({
             onClick={() => {
               // a photo uploaded during this edit is not needed any more
               if (image && image !== initial.image) removeImageByUrl(image);
+              for (const url of uploadedExtra) removeImageByUrl(url);
               onCancel();
             }}
             disabled={busy}
@@ -279,6 +476,8 @@ export function ProductsTab({ notify }: { notify: Notify }) {
                       desc: p.desc,
                       price: p.price,
                       image: p.image,
+                      images: p.images,
+                      specs: p.specs,
                       visible: p.visible,
                     })
                   }

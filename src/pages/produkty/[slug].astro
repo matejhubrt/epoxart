@@ -2,9 +2,9 @@
 import Layout from "../../layouts/Layout.astro";
 import ProductBuy from "../../components/ProductBuy.tsx";
 import { getSiteData } from "../../lib/data";
-import { CATEGORY_LABELS, categoryHref, formatKc, isPersonalDelivery } from "../../lib/products";
+import { CATEGORY_LABELS, categoryHref, formatKc, isPersonalDelivery, shortDescription } from "../../lib/products";
 import { jsonLdString, SITE_NAME, SITE_URL } from "../../lib/site";
-import { IMG_FALLBACK, imgProps } from "../../lib/img";
+import { IMG_FALLBACK, imgProps, imgUrl } from "../../lib/img";
 
 const { products, content } = await getSiteData();
 const { shipping } = content;
@@ -19,9 +19,13 @@ const related = products.filter((p) => p.cat === product.cat && p.id !== product
 const categoryLabel = CATEGORY_LABELS[product.cat];
 const personal = isPersonalDelivery(product.cat);
 const PHOTO_SIZES = "(min-width: 1300px) 700px, (min-width: 768px) 57vw, 100vw";
-const description =
+const fullText =
   product.desc.trim() ||
   `${product.name} — ručně vyrobený kus z dílny EpoxArt. ${categoryLabel}, masivní dřevo a epoxidová pryskyřice.`;
+// for search engines and sharing: one short sentence
+const description = shortDescription(fullText);
+// main photo first, then the further ones (thumbnails appear when there is more than one)
+const photos = [product.image, ...product.images].filter((u): u is string => !!u);
 
 const pageUrl = new URL(`/produkty/${product.slug}`, SITE_URL).toString();
 const jsonLd = {
@@ -30,7 +34,7 @@ const jsonLd = {
   name: product.name,
   description,
   category: categoryLabel,
-  ...(product.image ? { image: [product.image] } : {}),
+  ...(photos.length ? { image: photos } : {}),
   brand: { "@type": "Brand", name: SITE_NAME },
   ...(product.price !== null
     ? {
@@ -60,20 +64,54 @@ const jsonLd = {
     </nav>
 
     <div class="mt-8 grid grid-cols-1 items-start gap-10 md:grid-cols-[1.15fr_0.85fr] md:gap-14">
-      <div class="img-zoom overflow-hidden rounded-[26px] bg-warm" data-reveal>
-        {product.image ? (
-          <img
-            {...imgProps(product.image, PHOTO_SIZES, 1280)}
-            alt={product.name}
-            loading="eager"
-            fetchpriority="high"
-            decoding="async"
-            onerror={IMG_FALLBACK}
-            class="block aspect-[4/3] w-full object-cover"
-          />
-        ) : (
-          <div class="hatch flex aspect-[4/3] w-full items-center justify-center font-mono text-[11px] tracking-wide text-faint">
-            [ fotka se připravuje ]
+      <div data-reveal data-product-photos>
+        <div class="img-zoom overflow-hidden rounded-[26px] bg-warm">
+          {photos.length > 0 ? (
+            <button
+              type="button"
+              data-photo-open
+              aria-label="Zvětšit fotku"
+              class="block w-full cursor-zoom-in"
+            >
+              <img
+                {...imgProps(photos[0], PHOTO_SIZES, 1280)}
+                data-photo-main
+                alt={product.name}
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                onerror={IMG_FALLBACK}
+                class="block aspect-[4/3] w-full object-cover"
+              />
+            </button>
+          ) : (
+            <div class="hatch flex aspect-[4/3] w-full items-center justify-center font-mono text-[11px] tracking-wide text-faint">
+              [ fotka se připravuje ]
+            </div>
+          )}
+        </div>
+        {photos.length > 1 && (
+          <div class="mt-3 grid grid-cols-4 gap-2 sm:grid-cols-5">
+            {photos.map((url, i) => (
+              <button
+                type="button"
+                data-photo-thumb={i}
+                data-full={imgUrl(url, 1920)}
+                data-main={JSON.stringify(imgProps(url, PHOTO_SIZES, 1280))}
+                aria-label={`Fotka ${i + 1} z ${photos.length}`}
+                aria-current={i === 0 ? "true" : undefined}
+                class="overflow-hidden rounded-xl bg-warm opacity-70 outline-offset-2 transition-opacity hover:opacity-100 aria-[current=true]:opacity-100 aria-[current=true]:outline aria-[current=true]:outline-2 aria-[current=true]:outline-teal"
+              >
+                <img
+                  {...imgProps(url, "120px", 320)}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  onerror={IMG_FALLBACK}
+                  class="aspect-square w-full object-cover"
+                />
+              </button>
+            ))}
           </div>
         )}
       </div>
@@ -90,7 +128,22 @@ const jsonLd = {
           {product.price === null ? "Cena na dotaz" : formatKc(product.price)}
         </p>
 
-        <p class="mt-5 whitespace-pre-line text-[15.5px] leading-[1.8] text-body">{description}</p>
+        <div class="mt-5 flex flex-col gap-4 text-[15.5px] leading-[1.8] text-body">
+          {fullText.split(/\n\s*\n/).map((para) => (
+            <p class="whitespace-pre-line">{para.trim()}</p>
+          ))}
+        </div>
+
+        {product.specs.length > 0 && (
+          <dl class="mt-7 grid grid-cols-[auto_1fr] gap-x-6 border-t border-border text-[14px]">
+            {product.specs.map((s) => (
+              <>
+                <dt class="border-b border-border py-2.5 text-faint">{s.label}</dt>
+                <dd class="border-b border-border py-2.5 text-ink">{s.value}</dd>
+              </>
+            ))}
+          </dl>
+        )}
 
         <div class="mt-8">
           <ProductBuy client:load id={product.id} name={product.name} price={product.price} />
@@ -163,3 +216,80 @@ const jsonLd = {
 
   <script type="application/ld+json" set:html={jsonLdString(jsonLd)} />
 </Layout>
+
+<script>
+  // thumbnails switch the main photo; clicking the main photo shows it big
+  const root = document.querySelector<HTMLElement>("[data-product-photos]");
+  const main = root?.querySelector<HTMLImageElement>("[data-photo-main]");
+  const thumbs = Array.from(root?.querySelectorAll<HTMLButtonElement>("[data-photo-thumb]") ?? []);
+  let current = 0;
+
+  function select(i: number) {
+    const t = thumbs[i];
+    if (!main || !t) return;
+    current = i;
+    const p = JSON.parse(t.dataset.main ?? "{}") as { src?: string; srcset?: string; sizes?: string; "data-src"?: string };
+    if (p.srcset) {
+      main.srcset = p.srcset;
+      main.sizes = p.sizes ?? "";
+    } else main.removeAttribute("srcset");
+    if (p["data-src"]) main.dataset.src = p["data-src"];
+    if (p.src) main.src = p.src;
+    thumbs.forEach((b, n) => (n === i ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current")));
+  }
+  thumbs.forEach((t, i) => t.addEventListener("click", () => select(i)));
+
+  const bigUrl = (i: number) => thumbs[i]?.dataset.full ?? main?.dataset.src ?? main?.src ?? "";
+
+  let overlay: HTMLDivElement | null = null;
+  let opener: HTMLElement | null = null;
+
+  function close() {
+    overlay?.remove();
+    overlay = null;
+    document.removeEventListener("keydown", onKey);
+    opener?.focus();
+  }
+  function show(i: number) {
+    if (!overlay) return;
+    const n = Math.max(thumbs.length, 1);
+    const k = (i + n) % n;
+    if (thumbs.length) select(k);
+    overlay.querySelector("img")!.src = bigUrl(k);
+  }
+  function onKey(e: KeyboardEvent) {
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowRight") show(current + 1);
+    else if (e.key === "ArrowLeft") show(current - 1);
+  }
+
+  root?.querySelector<HTMLButtonElement>("[data-photo-open]")?.addEventListener("click", (e) => {
+    opener = e.currentTarget as HTMLElement;
+    overlay = document.createElement("div");
+    overlay.setAttribute("role", "dialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Fotka produktu");
+    overlay.className = "fixed inset-0 z-[80] flex items-center justify-center bg-ink/90 p-4 sm:p-10";
+    const btn =
+      "absolute flex h-11 w-11 items-center justify-center rounded-full bg-white/15 text-2xl text-white hover:bg-white/25";
+    overlay.innerHTML = `
+      <img alt="" class="max-h-full max-w-full rounded-lg object-contain shadow-2xl" />
+      <button type="button" data-x aria-label="Zavřít" class="${btn} right-4 top-4">×</button>
+      ${
+        thumbs.length > 1
+          ? `<button type="button" data-prev aria-label="Předchozí fotka" class="${btn} left-3 top-1/2 -translate-y-1/2">‹</button>
+             <button type="button" data-next aria-label="Další fotka" class="${btn} right-3 top-1/2 -translate-y-1/2">›</button>`
+          : ""
+      }`;
+    overlay.addEventListener("click", (ev) => {
+      const t = ev.target as HTMLElement;
+      if (t.closest("[data-prev]")) show(current - 1);
+      else if (t.closest("[data-next]")) show(current + 1);
+      else if (t.closest("[data-x]") || t === overlay) close();
+    });
+    document.body.append(overlay);
+    document.addEventListener("keydown", onKey);
+    show(current);
+    overlay.querySelector<HTMLButtonElement>("[data-x]")?.focus();
+  });
+</script>

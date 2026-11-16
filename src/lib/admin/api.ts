@@ -1,6 +1,6 @@
 import { getSupabase } from "../supabase";
 import { mergeContent, rowToProduct, type SiteContent } from "../content";
-import type { CategoryKey, Product } from "../products";
+import type { CategoryKey, Product, ProductSpec } from "../products";
 import { removeImageByUrl } from "./media";
 
 export interface AdminProduct extends Product {
@@ -28,6 +28,8 @@ export interface ProductDraft {
   desc: string;
   price: number | null;
   image: string | null;
+  images: string[];
+  specs: ProductSpec[];
   visible: boolean;
 }
 
@@ -71,6 +73,10 @@ export async function saveProduct(draft: ProductDraft, all: AdminProduct[]): Pro
     description: draft.desc.trim(),
     price: draft.price,
     image_url: draft.image,
+    images: draft.images,
+    specs: draft.specs
+      .map((s) => ({ label: s.label.trim(), value: s.value.trim() }))
+      .filter((s) => s.label && s.value),
     visible: draft.visible,
   };
 
@@ -79,6 +85,10 @@ export async function saveProduct(draft: ProductDraft, all: AdminProduct[]): Pro
     const { error } = await db().from("products").update(fields).eq("id", draft.id);
     fail(error, "Produkt se nepodařilo uložit");
     if (previous?.image && previous.image !== draft.image) await removeImageByUrl(previous.image);
+    // further photos the owner removed in this edit
+    for (const url of previous?.images ?? []) {
+      if (!draft.images.includes(url) && url !== draft.image) await removeImageByUrl(url);
+    }
   } else {
     const sortOrder = all.reduce((m, p) => Math.max(m, p.sortOrder), 0) + 10;
     const { error } = await db().from("products").insert({ ...fields, sort_order: sortOrder });
@@ -95,6 +105,7 @@ export async function deleteProduct(product: AdminProduct): Promise<void> {
   const { error } = await db().from("products").delete().eq("id", product.id);
   fail(error, "Produkt se nepodařilo smazat");
   await removeImageByUrl(product.image);
+  for (const url of product.images) await removeImageByUrl(url);
 }
 
 /** Swap the position of two neighbouring products. */

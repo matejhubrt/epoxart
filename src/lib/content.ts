@@ -1,4 +1,4 @@
-import { CATEGORY_KEYS, type CategoryKey, type Product } from "./products";
+import { CATEGORY_KEYS, MAX_PRODUCT_PHOTOS, MAX_PRODUCT_SPECS, type CategoryKey, type Product, type ProductSpec } from "./products";
 
 export interface SiteTexts {
   heroEyebrow: string;
@@ -160,13 +160,49 @@ export interface BlocksSettings {
   why: InfoCard[];
   /** the production steps on the "O nás" page */
   process: InfoCard[];
+  /** "Jak to probíhá" on the home page: from inquiry to delivery */
+  order: InfoCard[];
+  /** customer references: title = name (and place), body = what they said; empty = section hidden */
+  reviews: InfoCard[];
+  /** frequently asked questions: title = question, body = answer */
+  faq: InfoCard[];
 }
+
+export const BLOCK_KEYS = ["why", "process", "order", "reviews", "faq"] as const;
 
 export const MAX_CARDS = 8;
 
 export interface GallerySettings {
   /** public URLs of the photos on the gallery page, in display order */
   photos: string[];
+  /** caption and category of a photo, by its URL (photos without an entry have neither) */
+  meta: Record<string, GalleryMeta>;
+}
+
+export const GALLERY_TAGS = { stoly: "Stoly", prkenka: "Prkénka", kuchyne: "Kuchyně", ostatni: "Ostatní" } as const;
+export type GalleryTag = keyof typeof GALLERY_TAGS;
+export const GALLERY_CAPTION_MAX = 80;
+
+export interface GalleryMeta {
+  caption: string;
+  tag: GalleryTag | "";
+}
+
+/** Keeps captions/categories of the photos that are in the list, drops anything malformed. */
+function cleanGallery(input: Record<string, unknown> | null | undefined): GallerySettings {
+  const photos = (Array.isArray(input?.photos) ? (input.photos as unknown[]) : [])
+    .filter((u): u is string => typeof u === "string" && /^https?:\/\//.test(u))
+    .slice(0, MAX_GALLERY_PHOTOS);
+  const raw = input?.meta && typeof input.meta === "object" ? (input.meta as Record<string, unknown>) : {};
+  const meta: Record<string, GalleryMeta> = {};
+  for (const url of photos) {
+    const m = raw[url] as { caption?: unknown; tag?: unknown } | undefined;
+    if (!m) continue;
+    const caption = typeof m.caption === "string" ? m.caption.trim().slice(0, GALLERY_CAPTION_MAX) : "";
+    const tag = typeof m.tag === "string" && m.tag in GALLERY_TAGS ? (m.tag as GalleryTag) : "";
+    if (caption || tag) meta[url] = { caption, tag };
+  }
+  return { photos, meta };
 }
 
 export const MAX_GALLERY_PHOTOS = 60;
@@ -243,8 +279,8 @@ export const DEFAULT_CONTENT: SiteContent = {
   },
   shipping: { cost: 100, freeFrom: 0 },
   categories: { hidden: [] },
-  gallery: { photos: [] },
-  kitchens: { photos: [] },
+  gallery: { photos: [], meta: {} },
+  kitchens: { photos: [], meta: {} },
   blocks: {
     why: [
       { title: "Poctivý masiv", body: "Jen české dřevo s jasným původem." },
@@ -257,6 +293,38 @@ export const DEFAULT_CONTENT: SiteContent = {
       { title: "Zalití pryskyřicí", body: "Ruční míchání odstínů a pečlivé lití bez bublin." },
       { title: "Broušení", body: "Postupné broušení do hedvábně hladkého povrchu." },
       { title: "Finální olej", body: "Ochranné oleje, které povrch chrání na generace." },
+    ],
+    order: [
+      { title: "Poptávka", body: "Navrhněte si stůl v konfigurátoru nebo nám napište. Poptávka je nezávazná." },
+      { title: "Návrh a cena", body: "Ozveme se s cenovou nabídkou a doladíme spolu detaily." },
+      { title: "Výroba", body: "Stůl vyrobíme ručně v naší dílně v Čenkově." },
+      {
+        title: "Doručení a montáž",
+        body: "Přivezeme a postavíme ho u vás, kdekoli v ČR. Doprava i montáž jsou v ceně.",
+      },
+    ],
+    reviews: [],
+    faq: [
+      {
+        title: "Jak objednat stůl na míru?",
+        body: "V konfigurátoru si vyberte dřevo, odstín pryskyřice, tvar desky a směr řeky a pošlete nám nezávaznou poptávku. Ozveme se s cenovou nabídkou a vše doladíme.",
+      },
+      {
+        title: "Jak probíhá doručení?",
+        body: "Stoly a kuchyně vozíme osobně kamkoli v ČR, rozbalíme je a postavíme u vás. Doprava i montáž jsou v ceně. Termín domlouváme nejméně 14 dní předem. Po domluvě si zboží můžete vyzvednout i v dílně v Čenkově. Menší zboží posíláme Zásilkovnou nebo PPL.",
+      },
+      {
+        title: "Jak se platí?",
+        body: "Stoly a kuchyně zaplatíte při předání, v hotovosti nebo převodem na místě. U zakázek na míru můžeme před zahájením výroby požadovat zálohu; její výši určíme individuálně v cenové nabídce.",
+      },
+      {
+        title: "Mohu stůl vyrobený na míru vrátit?",
+        body: "Zboží vyrobené na míru podle vašeho přání vrátit nelze. U hotových skladových kusů můžete od smlouvy odstoupit do 14 dnů od převzetí. Podrobnosti jsou v obchodních podmínkách.",
+      },
+      {
+        title: "Jak poptat kuchyň?",
+        body: "Na stránce Kuchyňské linky nám pošlete poptávku. Pomůže nám, když napíšete rozměry místnosti, dekor, který si představujete, spotřebiče a kdy kuchyň potřebujete.",
+      },
     ],
   },
   configurator: {
@@ -330,7 +398,7 @@ function cleanCards(input: unknown, fallback: InfoCard[]): InfoCard[] {
   if (!Array.isArray(input)) return fallback;
   return input
     .filter((c): c is InfoCard => !!c && typeof c.title === "string" && typeof c.body === "string")
-    .map((c) => ({ title: c.title.slice(0, 80), body: c.body.slice(0, 300) }))
+    .map((c) => ({ title: c.title.slice(0, 120), body: c.body.slice(0, 800) }))
     .slice(0, MAX_CARDS);
 }
 
@@ -408,21 +476,14 @@ export function mergeContent(rows: { key: string; value: unknown }[]): SiteConte
   const blocks: BlocksSettings = {
     why: cleanCards(b?.why, d.blocks.why),
     process: cleanCards(b?.process, d.blocks.process),
+    order: cleanCards(b?.order, d.blocks.order),
+    reviews: cleanCards(b?.reviews, d.blocks.reviews),
+    faq: cleanCards(b?.faq, d.blocks.faq),
   };
 
   const g = byKey.get("gallery") ?? {};
-  const gallery: GallerySettings = {
-    photos: (Array.isArray(g?.photos) ? (g.photos as unknown[]) : [])
-      .filter((u): u is string => typeof u === "string" && /^https?:\/\//.test(u))
-      .slice(0, MAX_GALLERY_PHOTOS),
-  };
-
-  const k = byKey.get("kitchens") ?? {};
-  const kitchens: GallerySettings = {
-    photos: (Array.isArray(k?.photos) ? (k.photos as unknown[]) : [])
-      .filter((u): u is string => typeof u === "string" && /^https?:\/\//.test(u))
-      .slice(0, MAX_GALLERY_PHOTOS),
-  };
+  const gallery = cleanGallery(g);
+  const kitchens = cleanGallery(byKey.get("kitchens"));
 
   return { texts, images, shipping, configurator, categories, blocks, gallery, kitchens };
 }
@@ -437,6 +498,16 @@ export function rowToProduct(r: Record<string, unknown>): Product {
     desc: String(r.description ?? ""),
     price: typeof r.price === "number" ? r.price : null,
     image: asUrl(r.image_url),
+    images: (Array.isArray(r.images) ? r.images : [])
+      .filter((u): u is string => typeof u === "string" && /^https?:\/\//.test(u))
+      .slice(0, MAX_PRODUCT_PHOTOS),
+    specs: (Array.isArray(r.specs) ? r.specs : [])
+      .filter(
+        (s): s is ProductSpec =>
+          !!s && typeof s.label === "string" && typeof s.value === "string" && !!s.label.trim() && !!s.value.trim()
+      )
+      .map((s) => ({ label: s.label.trim().slice(0, 40), value: s.value.trim().slice(0, 200) }))
+      .slice(0, MAX_PRODUCT_SPECS),
   };
 }
 

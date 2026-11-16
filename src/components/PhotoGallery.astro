@@ -1,29 +1,47 @@
 ---
-import { MAX_GALLERY_PHOTOS } from "../lib/content";
+import { GALLERY_TAGS, MAX_GALLERY_PHOTOS, type GalleryMeta, type GalleryTag } from "../lib/content";
 import { IMG_FALLBACK, imgProps, imgUrl } from "../lib/img";
 
 const GRID_SIZES = "(min-width: 768px) 33vw, 50vw";
 
 interface Props {
   photos: string[];
+  /** caption and category per photo */
+  meta?: Record<string, GalleryMeta>;
+  /** buttons above the photos to show one category (Galerie page) */
+  filter?: boolean;
   /** which saved list the owner's editor writes to ("gallery" = Galerie page, "kitchens" = kitchen page) */
   editKey: "gallery" | "kitchens";
   emptyText: string;
   altPrefix: string;
   class?: string;
 }
-const { photos, editKey, emptyText, altPrefix, class: className = "" } = Astro.props;
+const { photos, meta = {}, filter = false, editKey, emptyText, altPrefix, class: className = "" } = Astro.props;
+// only the categories that have photos get a button
+const usedTags = (Object.keys(GALLERY_TAGS) as GalleryTag[]).filter((t) => photos.some((u) => meta[u]?.tag === t));
+const chip =
+  "rounded-full border border-border-2 px-4 py-2 text-[13px] text-body transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page";
 ---
+
+{filter && usedTags.length > 0 && (
+  <div data-gallery-filter role="group" aria-label="Zobrazit kategorii" class:list={["flex flex-wrap gap-2", className]}>
+    <button type="button" data-tag="" aria-pressed="true" class={chip}>Vše</button>
+    {usedTags.map((t) => (
+      <button type="button" data-tag={t} aria-pressed="false" class={chip}>{GALLERY_TAGS[t]}</button>
+    ))}
+  </div>
+)}
 
 <div
   data-edit-gallery={editKey}
   data-edit-max={MAX_GALLERY_PHOTOS}
-  class:list={["grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3", className]}
+  class:list={["grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3", filter && usedTags.length > 0 ? "mt-6" : className]}
 >
   {photos.map((url, i) => (
     <figure
       data-gallery-item
       data-url={url}
+      data-tag={meta[url]?.tag ?? ""}
       data-reveal="scale"
       style={`transition-delay:${(i % 3) * 0.08}s`}
       class="img-zoom overflow-hidden rounded-[18px] bg-surface"
@@ -37,13 +55,16 @@ const { photos, editKey, emptyText, altPrefix, class: className = "" } = Astro.p
         <img
           {...imgProps(url, GRID_SIZES, 640)}
           data-full={imgUrl(url, 1920)}
-          alt={`${altPrefix}, ${i + 1}`}
+          alt={meta[url]?.caption || `${altPrefix}, ${i + 1}`}
           loading={i < 6 ? "eager" : "lazy"}
           decoding="async"
           onerror={IMG_FALLBACK}
           class="h-full w-full object-cover"
         />
       </button>
+      <figcaption data-gallery-caption hidden={!meta[url]?.caption} class="px-4 py-3 text-[13px] text-body">
+        {meta[url]?.caption}
+      </figcaption>
     </figure>
   ))}
   <!-- blueprint the editor copies for every photo the owner adds -->
@@ -57,6 +78,7 @@ const { photos, editKey, emptyText, altPrefix, class: className = "" } = Astro.p
       >
         <img src="" alt={altPrefix} class="h-full w-full object-cover" />
       </button>
+      <figcaption data-gallery-caption hidden class="px-4 py-3 text-[13px] text-body"></figcaption>
     </figure>
   </template>
 </div>
@@ -72,8 +94,10 @@ const { photos, editKey, emptyText, altPrefix, class: className = "" } = Astro.p
   let index = 0;
   let opener: HTMLElement | null = null;
 
+  const shownItems = () =>
+    Array.from(grid?.querySelectorAll<HTMLElement>("[data-gallery-item]") ?? []).filter((f) => !f.hidden);
   const urls = () =>
-    Array.from(grid?.querySelectorAll<HTMLElement>("[data-gallery-item]") ?? [])
+    shownItems()
       // the big version for the lightbox; photos the editor just added only have their src
       .map((f) => {
         const img = f.querySelector("img");
@@ -132,12 +156,24 @@ const { photos, editKey, emptyText, altPrefix, class: className = "" } = Astro.p
     overlay.querySelector<HTMLElement>("[data-close]")?.focus();
   }
 
+  // category buttons: hide the photos of other categories
+  const filterBar = document.querySelector<HTMLElement>("[data-gallery-filter]");
+  filterBar?.addEventListener("click", (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-tag]");
+    if (!b || !grid) return;
+    const tag = b.dataset.tag ?? "";
+    filterBar.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+    grid.querySelectorAll<HTMLElement>("[data-gallery-item]").forEach((f) => {
+      f.hidden = tag !== "" && f.dataset.tag !== tag;
+    });
+  });
+
   grid?.addEventListener("click", (e) => {
     // the owner's editor (edit mode) uses clicks for its own buttons
     if (document.documentElement.classList.contains("ea-on")) return;
     const trigger = (e.target as HTMLElement).closest<HTMLElement>("[data-open-photo]");
     if (!trigger) return;
-    const items = Array.from(grid.querySelectorAll("[data-gallery-item]"));
+    const items = shownItems();
     opener = trigger;
     open(items.indexOf(trigger.closest("[data-gallery-item]")!));
   });

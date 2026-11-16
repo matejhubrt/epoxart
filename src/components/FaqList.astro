@@ -1,0 +1,47 @@
+---
+import { MAX_CARDS, type InfoCard } from "../lib/content";
+
+interface Props {
+  /** title = question, body = answer */
+  items: InfoCard[];
+  /** the full, editable list (FAQ page); a short preview elsewhere must not be editable,
+   *  otherwise saving it would drop the questions it does not show */
+  editable?: boolean;
+}
+const { items, editable = false } = Astro.props;
+
+const itemCls = "group rounded-[18px] bg-surface px-6 py-1 open:pb-4";
+const summaryCls =
+  "flex cursor-pointer list-none items-center justify-between gap-4 py-4 text-[16px] font-medium text-ink [&::-webkit-details-marker]:hidden";
+---
+
+<div
+  data-edit-list={editable ? "faq" : undefined}
+  data-edit-max={editable ? MAX_CARDS : undefined}
+  data-edit-cols="none"
+  data-edit-add-label="+ Přidat otázku"
+  class="flex flex-col gap-3"
+>
+  {items.map((q) => (
+    <details data-edit-item class={itemCls}>
+      <summary class={summaryCls}>
+        <span data-card-field="title">{q.title}</span>
+        <span aria-hidden="true" class="text-xl text-teal transition-transform group-open:rotate-45">+</span>
+      </summary>
+      <p data-card-field="body" class="whitespace-pre-line text-[14.5px] leading-relaxed text-body">{q.body}</p>
+    </details>
+  ))}
+  {editable && (
+    <template data-edit-new>
+      <details data-edit-item open class={itemCls}>
+        <summary class={summaryCls}>
+          <span data-card-field="title">Nová otázka?</span>
+          <span aria-hidden="true" class="text-xl text-teal">+</span>
+        </summary>
+        <p data-card-field="body" class="whitespace-pre-line text-[14.5px] leading-relaxed text-body">
+          Odpověď – klikněte a přepište.
+        </p>
+      </details>
+    </template>
+  )}
+</div>

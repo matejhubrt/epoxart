@@ -4,6 +4,9 @@ import Photo from "../components/Photo.astro";
 import Pill from "../components/Pill.astro";
 import ConfiguratorCta from "../components/ConfiguratorCta.astro";
 import InfoCards from "../components/InfoCards.astro";
+import OrderSteps from "../components/OrderSteps.astro";
+import Reviews from "../components/Reviews.astro";
+import FaqList from "../components/FaqList.astro";
 import { getSiteData } from "../lib/data";
 import { CATEGORY_LABELS, HOME_CATEGORY_KEYS, categoryHref, type CategoryKey } from "../lib/products";
 
@@ -144,6 +147,8 @@ const heroPhoto = Boolean(images.hero);
     </section>
   )}
 
+  <OrderSteps steps={content.blocks.order} />
+
   <InfoCards listKey="why" cards={content.blocks.why} reveal />
 
   <section class="mx-auto max-w-content px-[28px] py-16">
@@ -182,6 +187,23 @@ const heroPhoto = Boolean(images.hero);
     </div>
   </section>
 
+  <Reviews reviews={content.blocks.reviews} />
+
+  {content.blocks.faq.length > 0 && (
+    <section class="mx-auto max-w-content px-[28px] py-16">
+      <div class="grid gap-8 md:grid-cols-[0.8fr_1.2fr] md:gap-14">
+        <div>
+          <h2 class="font-display text-[34px] font-medium sm:text-[40px]">Časté dotazy</h2>
+          <a href="/caste-dotazy" class="mt-3 inline-block py-2 text-sm text-brown-link hover:text-teal">
+            Všechny dotazy →
+          </a>
+        </div>
+        <!-- a preview only; the questions are edited on the FAQ page -->
+        <FaqList items={content.blocks.faq.slice(0, 4)} />
+      </div>
+    </section>
+  )}
+
   <section class="mx-auto max-w-content px-[28px] py-16">
     <div class="mb-6 flex items-end justify-between">
       <h2 class="font-display text-[34px] font-medium">@epoxart19</h2>
@@ -216,6 +238,23 @@ const heroPhoto = Boolean(images.hero);
           />
         </a>
       ))}
+    </div>
+  </section>
+
+  <!-- closing call to action: centred on the page like "Výroba na míru", no tile -->
+  <section class="mx-auto max-w-content px-[28px] pb-24 pt-10 text-center">
+    <span data-reveal="scale" class="mx-auto block h-px w-24 bg-teal/50"></span>
+    <h2
+      data-reveal
+      data-edit-text="aboutCtaTitle"
+      style="transition-delay:.08s"
+      class="mt-10 font-display text-[34px] font-medium leading-[1.1] sm:text-[44px]"
+    >
+      {texts.aboutCtaTitle}
+    </h2>
+    <div data-reveal style="transition-delay:.18s" class="mt-8 flex flex-wrap items-center justify-center gap-3">
+      <Pill href="/vyroba-na-miru" variant="teal">NAVRHNOUT STŮL</Pill>
+      <Pill href="/kontakt" variant="outline">NAPSAT NÁM</Pill>
     </div>
   </section>
 </Layout>

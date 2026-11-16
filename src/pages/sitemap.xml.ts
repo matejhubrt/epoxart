@@ -12,6 +12,7 @@ const PAGES = [
   "/galerie",
   "/o-nas",
   "/kontakt",
+  "/caste-dotazy",
   "/doprava-a-platba",
   "/obchodni-podminky",
   "/ochrana-osobnich-udaju",

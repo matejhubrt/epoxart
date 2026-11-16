@@ -11,7 +11,21 @@ export interface Product {
   price: number | null;
   /** public URL of the product photo, null = placeholder */
   image: string | null;
+  /** further photos shown as thumbnails on the detail page */
+  images: string[];
+  /** parameters table on the detail page (Rozměry, Dřevo, …) */
+  specs: ProductSpec[];
 }
+
+export interface ProductSpec {
+  label: string;
+  value: string;
+}
+
+export const MAX_PRODUCT_PHOTOS = 8;
+export const MAX_PRODUCT_SPECS = 12;
+/** names offered when the owner adds a parameter (any other name can be typed too) */
+export const SPEC_PRESETS = ["Rozměry", "Dřevo", "Pryskyřice", "Podnoží", "Povrchová úprava", "Doba výroby", "Údržba"];
 
 export const CATEGORY_KEYS: CategoryKey[] = ["stoly", "prkenka", "kuchyne", "hodiny", "doplnky"];
 
@@ -61,7 +75,7 @@ export function assignSlugs<T extends { name: string; slug?: string }>(items: T[
 }
 
 /** Shown only while the database is unreachable / not configured yet. */
-const RAW_DEFAULT_PRODUCTS: Omit<Product, "slug">[] = [
+const RAW_DEFAULT_PRODUCTS: Omit<Product, "slug" | "images" | "specs">[] = [
   { id: "t1", name: "Jídelní stůl Vltava", cat: "stoly", desc: "River stůl z ořechu, epoxidová řeka na míru.", price: null, image: null },
   { id: "t2", name: "Konferenční stolek Sázava", cat: "stoly", desc: "Masivní dub s tmavou pryskyřicí.", price: null, image: null },
   { id: "t3", name: "River stůl Berounka", cat: "stoly", desc: "Jasan, oceánská modř, ocelové podnoží.", price: null, image: null },
@@ -76,7 +90,16 @@ const RAW_DEFAULT_PRODUCTS: Omit<Product, "slug">[] = [
   { id: "d4", name: "Klíčenka epoxid", cat: "doplnky", desc: "Drobný dárek z odřezků a pryskyřice.", price: 350, image: null },
 ];
 
-export const DEFAULT_PRODUCTS: Product[] = assignSlugs(RAW_DEFAULT_PRODUCTS);
+export const DEFAULT_PRODUCTS: Product[] = assignSlugs(
+  RAW_DEFAULT_PRODUCTS.map((p) => ({ ...p, images: [], specs: [] }))
+);
+
+/** The first sentence (or line) of a description, for cards and search results. */
+export function shortDescription(desc: string, max = 160): string {
+  const text = desc.trim().split(/\n\s*\n|\n/)[0].trim();
+  const sentence = text.match(/^.+?[.!?](\s|$)/)?.[0].trim() ?? text;
+  return sentence.length > max ? `${sentence.slice(0, max - 1).trimEnd()}…` : sentence;
+}
 
 export function formatKc(n: number): string {
   return `${n.toLocaleString("cs-CZ")} Kč`;

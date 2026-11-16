@@ -50,13 +50,15 @@ const MARKER = `/storage/v1/object/public/${MEDIA_BUCKET}/`;
 async function isImageReferenced(url: string): Promise<boolean> {
   const supabase = getSupabase();
   if (!supabase) return true;
-  const [settings, products] = await Promise.all([
+  const [settings, products, extra] = await Promise.all([
     supabase.from("site_settings").select("value"),
     supabase.from("products").select("id", { count: "exact", head: true }).eq("image_url", url),
+    // the further photos of a product
+    supabase.from("products").select("id", { count: "exact", head: true }).contains("images", [url]),
   ]);
   // if we cannot tell, keep the file: a leftover photo is harmless, a broken one is not
-  if (settings.error || products.error) return true;
-  if ((products.count ?? 0) > 0) return true;
+  if (settings.error || products.error || extra.error) return true;
+  if ((products.count ?? 0) > 0 || (extra.count ?? 0) > 0) return true;
   return JSON.stringify(settings.data ?? []).includes(url);
 }
 

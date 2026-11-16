@@ -1,0 +1,47 @@
+---
+import { MAX_CARDS, type InfoCard } from "../lib/content";
+
+interface Props {
+  steps: InfoCard[];
+  title?: string;
+}
+const { steps, title = "Jak to probíhá" } = Astro.props;
+const pad = (n: number) => String(n).padStart(2, "0");
+
+// steps sit side by side from md up, joined by a thin line; on phones they stack
+const stepCls = "relative grid grid-cols-[44px_1fr] gap-x-4 pt-2 md:block md:pr-6";
+const numCls =
+  "relative z-10 flex h-11 w-11 items-center justify-center rounded-full border border-teal/40 bg-page font-mono text-[13px] text-teal";
+---
+
+<section data-edit-list-wrap hidden={steps.length === 0} class="mx-auto max-w-content px-[28px] py-16">
+  <h2 class="font-display text-[34px] font-medium sm:text-[40px]">{title}</h2>
+  <div class="relative mt-10">
+    <!-- the line behind the numbers -->
+    <span aria-hidden="true" class="absolute left-[22px] right-[22px] top-[30px] hidden h-px bg-border-2 md:block"></span>
+    <ol
+      data-edit-list="order"
+      data-edit-max={MAX_CARDS}
+      data-edit-cols="none"
+      data-edit-add-label="+ Přidat krok"
+      class="grid grid-cols-1 gap-6 md:auto-cols-fr md:grid-flow-col md:gap-4"
+    >
+      {steps.map((s, i) => (
+        <li data-edit-item data-reveal style={`transition-delay:${i * 0.08}s`} class={stepCls}>
+          <div data-card-num class={numCls}>{pad(i + 1)}</div>
+          <div data-card-field="title" class="self-center text-[16px] font-semibold text-ink md:mt-5">{s.title}</div>
+          <p data-card-field="body" class="col-start-2 mt-1 max-w-[300px] text-[13.5px] leading-relaxed text-muted md:mt-1.5">{s.body}</p>
+        </li>
+      ))}
+      <template data-edit-new>
+        <li data-edit-item class={stepCls}>
+          <div data-card-num class={numCls}>00</div>
+          <div data-card-field="title" class="self-center text-[16px] font-semibold text-ink md:mt-5">Nový krok</div>
+          <p data-card-field="body" class="col-start-2 mt-1 max-w-[300px] text-[13.5px] leading-relaxed text-muted md:mt-1.5">
+            Krátký popis – klikněte a přepište.
+          </p>
+        </li>
+      </template>
+    </ol>
+  </div>
+</section>

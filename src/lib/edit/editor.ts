@@ -13,7 +13,7 @@ import { getSupabase } from "../supabase";
 import { checkIsAdmin, fetchContent, saveSetting } from "../admin/api";
 import { removeImageByUrl, uploadImage } from "../admin/media";
 import { CATEGORY_KEYS, type CategoryKey } from "../products";
-import { asInstagramPost, MAX_CARDS, MAX_GALLERY_PHOTOS, type BlocksSettings, type InfoCard, type SiteImages, type SiteTexts } from "../content";
+import { asInstagramPost, BLOCK_KEYS, GALLERY_CAPTION_MAX, GALLERY_TAGS, MAX_CARDS, MAX_GALLERY_PHOTOS, type BlocksSettings, type InfoCard, type SiteImages, type SiteTexts } from "../content";
 
 const FLAG = "epoxart-edit";
 
@@ -93,6 +93,9 @@ const CSS = `
 .ea-badge[disabled]{opacity:.7;cursor:progress}
 .ea-badge.ea-link{top:auto;right:auto;bottom:10px;left:10px;padding:7px 12px;font-size:12px}
 .ea-badge.ea-link.ea-set{background:#1f6e63}
+.ea-tag{display:block;width:calc(100% - 24px);margin:0 12px 12px;border:1px solid #e0d7c6;border-radius:10px;background:#fff;padding:7px 10px;font:400 13px/1.2 "Space Grotesk Variable","Space Grotesk",system-ui,sans-serif;color:#2b2420}
+.ea-on [data-gallery-caption]{display:block!important;min-height:1.6em;cursor:text;outline:2px dashed rgba(31,110,99,.38);outline-offset:-4px;border-radius:6px}
+.ea-on [data-gallery-caption]:empty::before{content:"(popisek – klikněte a napište)";opacity:.55}
 .ea-fill{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ea-bar{position:fixed;left:0;right:0;margin-inline:auto;width:fit-content;bottom:16px;z-index:1000;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;max-width:calc(100vw - 24px);border-radius:26px;background:#2b2420;color:#faf7f1;padding:10px 14px 10px 20px;font:400 13px/1.3 "Space Grotesk Variable","Space Grotesk",system-ui,sans-serif;box-shadow:0 10px 40px rgba(0,0,0,.35)}
 .ea-bar a{color:#d8c9b0;text-decoration:underline;text-underline-offset:3px}
@@ -309,8 +312,11 @@ export function startEditing() {
       const num = it.querySelector("[data-card-num]");
       if (num) num.textContent = pad2(i + 1);
     });
-    list.node.classList.remove(...MD_COLS);
-    list.node.classList.add(MD_COLS[Math.min(items.length, 4)]);
+    // lists in a single column (questions) keep their layout
+    if (list.node.dataset.editCols !== "none") {
+      list.node.classList.remove(...MD_COLS);
+      list.node.classList.add(MD_COLS[Math.min(items.length, 4)]);
+    }
     list.addBtn.hidden = items.length >= MAX_CARDS;
     list.node.append(list.addBtn); // always the last tile
     if (ready) updateBar();
@@ -324,11 +330,11 @@ export function startEditing() {
 
   for (const node of document.querySelectorAll<HTMLElement>("[data-edit-list]")) {
     const key = node.dataset.editList as keyof BlocksSettings;
-    if (key !== "why" && key !== "process") continue;
+    if (!(BLOCK_KEYS as readonly string[]).includes(key)) continue;
     // an emptied list is hidden for visitors; the owner needs it back to add cards
     node.closest("[data-edit-list-wrap]")?.removeAttribute("hidden");
 
-    const addBtn = el("button", { type: "button", className: "ea-add" }, "+ Přidat okénko");
+    const addBtn = el("button", { type: "button", className: "ea-add" }, node.dataset.editAddLabel ?? "+ Přidat okénko");
     const list: CardList = {
       key,
       node,
@@ -356,6 +362,15 @@ export function startEditing() {
 
   const changedLists = () => lists.filter((l) => JSON.stringify(readCards(l.node)) !== l.orig);
 
+  // questions (<details>): show every answer while editing, and clicking the question edits it
+  // instead of folding the answer away
+  for (const d of document.querySelectorAll<HTMLDetailsElement>("[data-edit-list] details")) d.open = true;
+  const onSummaryClick = (e: MouseEvent) => {
+    const summary = (e.target as HTMLElement | null)?.closest("summary");
+    if (summary?.closest("[data-edit-list]")) e.preventDefault();
+  };
+  document.addEventListener("click", onSummaryClick, true);
+
   /* ---------- gallery ---------- */
   const galleryNode = document.querySelector<HTMLElement>("[data-edit-gallery]");
   // the same component serves the Galerie page ("gallery") and the kitchen page ("kitchens")
@@ -369,9 +384,21 @@ export function startEditing() {
       : [];
   const galleryUrls = () =>
     galleryItems()
-      .map((f) => f.querySelector("img")?.getAttribute("src") ?? "")
+      .map((f) => f.dataset.url || f.querySelector("img")?.getAttribute("src") || "")
       .filter(Boolean);
-  let origGallery = JSON.stringify(galleryUrls());
+  /** caption + category of every photo as edited on the page */
+  const galleryMeta = () => {
+    const meta: Record<string, { caption: string; tag: string }> = {};
+    for (const f of galleryItems()) {
+      const url = f.dataset.url || f.querySelector("img")?.getAttribute("src") || "";
+      const caption = norm(f.querySelector("[data-gallery-caption]")?.textContent).slice(0, GALLERY_CAPTION_MAX);
+      const tag = f.dataset.tag ?? "";
+      if (url && (caption || tag)) meta[url] = { caption, tag };
+    }
+    return meta;
+  };
+  const galleryState = () => JSON.stringify([galleryUrls(), galleryMeta()]);
+  let origGallery = galleryState();
   /** photos uploaded in this session; deleted again if the owner discards the changes */
   const galleryUploads = new Set<string>();
   const galleryPicker = el("input", { type: "file", accept: "image/*", className: "" });
@@ -391,6 +418,27 @@ export function startEditing() {
 
   function decorateGalleryItem(item: HTMLElement) {
     attachTools(item, galleryItems, galleryRelayout, "fotku");
+    let cap = item.querySelector<HTMLElement>("[data-gallery-caption]");
+    if (!cap) {
+      cap = document.createElement("figcaption");
+      cap.setAttribute("data-gallery-caption", "");
+      cap.className = "px-4 py-3 text-[13px] text-body";
+      item.append(cap);
+    }
+    makeEditable(cap, updateBar);
+    // the Galerie page sorts photos by category; the kitchen page does not need it
+    if (galleryKey === "gallery") {
+      const select = el("select", { className: "ea-tag" });
+      select.setAttribute("aria-label", "Kategorie fotky");
+      select.append(el("option", { value: "" }, "Bez kategorie"));
+      for (const [value, label] of Object.entries(GALLERY_TAGS)) select.append(el("option", { value }, label));
+      select.value = item.dataset.tag ?? "";
+      select.addEventListener("change", () => {
+        item.dataset.tag = select.value;
+        updateBar();
+      });
+      item.append(select);
+    }
   }
 
   if (galleryNode) {
@@ -438,7 +486,7 @@ export function startEditing() {
     galleryRelayout();
   }
 
-  const galleryChanged = () => !!galleryNode && JSON.stringify(galleryUrls()) !== origGallery;
+  const galleryChanged = () => !!galleryNode && galleryState() !== origGallery;
 
   /* ---------- photos ---------- */
   const imageEls = Array.from(document.querySelectorAll<HTMLElement>("[data-edit-image]"));
@@ -619,10 +667,10 @@ export function startEditing() {
       let removedGallery: string[] = [];
       if (galleryChanged()) {
         const photos = galleryUrls().slice(0, MAX_GALLERY_PHOTOS);
-        await saveSetting(galleryKey, { photos });
+        await saveSetting(galleryKey, { photos, meta: galleryMeta() });
         // photos removed now, plus ones uploaded and deleted again before saving
         removedGallery = [...fresh[galleryKey].photos, ...galleryUploads].filter((u) => !photos.includes(u));
-        origGallery = JSON.stringify(galleryUrls());
+        origGallery = galleryState();
         galleryUploads.clear();
       }
       if (imageChanges.size > 0 || instaLinkChanges.size > 0) {

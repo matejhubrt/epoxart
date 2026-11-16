@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CATEGORY_KEYS, CATEGORY_LABELS, formatKc, type CategoryKey, type Product } from "../lib/products";
+import { CATEGORY_KEYS, CATEGORY_LABELS, formatKc, shortDescription, type CategoryKey, type Product } from "../lib/products";
 import { addToCart } from "../lib/cart";
 import { imgPropsReact, onImgError } from "../lib/img";
 
@@ -129,7 +129,7 @@ export default function ProductGrid({
                   {p.name}
                 </a>
               </h3>
-              <p className="mt-1 text-[12.5px] leading-relaxed text-faint">{p.desc}</p>
+              <p className="mt-1 text-[12.5px] leading-relaxed text-faint">{shortDescription(p.desc)}</p>
               <a
                 href={`/produkty/${p.slug}`}
                 className="mt-2 text-[12.5px] text-brown-link underline-offset-2 hover:text-teal hover:underline"

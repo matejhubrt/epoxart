@@ -49,6 +49,14 @@ create table if not exists public.products (
 alter table public.products drop constraint if exists products_category_check;
 alter table public.products add constraint products_category_check
   check (category in ('stoly', 'prkenka', 'kuchyne', 'hodiny', 'doplnky'));
+-- longer descriptions, further photos and a parameters table on the product page
+alter table public.products drop constraint if exists products_description_check;
+alter table public.products add constraint products_description_check
+  check (char_length(description) <= 2000);
+alter table public.products add column if not exists images text[] not null default '{}'
+  check (cardinality(images) <= 8);
+alter table public.products add column if not exists specs jsonb not null default '[]'
+  check (jsonb_typeof(specs) = 'array' and pg_column_size(specs) < 8192);
 alter table public.products enable row level security;
 
 drop policy if exists "products public read" on public.products;
