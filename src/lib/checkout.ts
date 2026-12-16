@@ -69,7 +69,8 @@ export function calcTotals(
 
 // ---- the form ------------------------------------------------------------------------
 
-export type PaymentChoice = "karta" | "misto" | "";
+/** online = bank transfer through the Comgate gateway; misto = paid at the handover (tables, kitchens) */
+export type PaymentChoice = "online" | "misto" | "";
 
 export interface CheckoutForm {
   name: string;
@@ -119,7 +120,9 @@ export function validateDelivery(f: CheckoutForm): Errors {
 
 export function validatePayment(f: CheckoutForm, hasPersonal: boolean): Errors {
   const e: Errors = {};
-  if (!f.payment || (f.payment === "misto" && !hasPersonal)) e.payment = "Vyberte způsob platby.";
+  if (!f.payment || (f.payment === "misto" && !hasPersonal) || (f.payment === "online" && hasPersonal)) {
+    e.payment = "Vyberte způsob platby.";
+  }
   if (!f.agree) e.agree = "Pro odeslání objednávky je nutný souhlas s obchodními podmínkami.";
   return e;
 }

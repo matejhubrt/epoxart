@@ -169,6 +169,63 @@ export async function countUnread(): Promise<number> {
   return count ?? 0;
 }
 
+// ---- orders --------------------------------------------------------------------------
+
+export type OrderStatus = "nova" | "ceka_na_platbu" | "zaplaceno" | "zruseno" | "vyrizeno";
+
+export interface AdminOrder {
+  id: string;
+  number: string;
+  status: OrderStatus;
+  payment: "online" | "misto";
+  name: string;
+  email: string;
+  phone: string;
+  street: string;
+  city: string;
+  zip: string;
+  note: string | null;
+  items: { id: string; name: string; qty: number; price: number }[];
+  shipping: number;
+  total: number;
+  test: boolean;
+  paidAt: string | null;
+  createdAt: string;
+}
+
+export async function fetchOrders(): Promise<AdminOrder[]> {
+  const { data, error } = await db()
+    .from("orders")
+    .select("*")
+    .order("created_at", { ascending: false })
+    .limit(300);
+  fail(error, "Objednávky se nepodařilo načíst");
+  return (data ?? []).map((r) => ({
+    id: String(r.id),
+    number: String(r.number),
+    status: r.status,
+    payment: r.payment,
+    name: String(r.name ?? ""),
+    email: String(r.email ?? ""),
+    phone: String(r.phone ?? ""),
+    street: String(r.street ?? ""),
+    city: String(r.city ?? ""),
+    zip: String(r.zip ?? ""),
+    note: r.note ?? null,
+    items: Array.isArray(r.items) ? r.items : [],
+    shipping: Number(r.shipping ?? 0),
+    total: Number(r.total ?? 0),
+    test: r.test === true,
+    paidAt: r.paid_at ?? null,
+    createdAt: String(r.created_at),
+  }));
+}
+
+export async function setOrderStatus(id: string, status: OrderStatus): Promise<void> {
+  const { error } = await db().from("orders").update({ status }).eq("id", id);
+  fail(error, "Změna se nepodařila");
+}
+
 export async function setInquiryRead(id: string, isRead: boolean): Promise<void> {
   const { error } = await db().from("inquiries").update({ is_read: isRead }).eq("id", id);
   fail(error, "Změna se nepodařila");

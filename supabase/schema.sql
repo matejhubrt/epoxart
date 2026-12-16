@@ -126,6 +126,52 @@ create policy "inquiries admin delete" on public.inquiries
   for delete using (public.is_admin());
 
 -- ---------------------------------------------------------------------------
+-- Orders from the checkout. Written only by the server (service role key, which bypasses
+-- row-level security); visitors can neither read nor write them. The admin reads and updates.
+-- ---------------------------------------------------------------------------
+create sequence if not exists public.order_number_seq;
+
+create table if not exists public.orders (
+  id uuid primary key default gen_random_uuid(),
+  -- e.g. 20260001: year + running number; also the variable symbol of the payment
+  number text not null unique
+    default (to_char(now() at time zone 'Europe/Prague', 'YYYY') || lpad(nextval('public.order_number_seq')::text, 4, '0')),
+  -- secret part of the customer's "order status" link (numbers alone are guessable)
+  token uuid not null unique default gen_random_uuid(),
+  status text not null default 'nova'
+    check (status in ('nova', 'ceka_na_platbu', 'zaplaceno', 'zruseno', 'vyrizeno')),
+  payment text not null check (payment in ('online', 'misto')),
+  name text not null check (char_length(name) between 1 and 200),
+  email text not null check (char_length(email) between 3 and 320),
+  phone text not null check (char_length(phone) <= 40),
+  street text not null check (char_length(street) <= 200),
+  city text not null check (char_length(city) <= 120),
+  zip text not null check (char_length(zip) <= 10),
+  note text check (note is null or char_length(note) <= 500),
+  items jsonb not null check (jsonb_typeof(items) = 'array'),
+  subtotal integer not null check (subtotal >= 0),
+  shipping integer not null check (shipping >= 0),
+  total integer not null check (total >= 0),
+  comgate_trans_id text unique,
+  test boolean not null default false,
+  paid_at timestamptz,
+  created_at timestamptz not null default now()
+);
+alter table public.orders enable row level security;
+
+drop policy if exists "orders admin read" on public.orders;
+create policy "orders admin read" on public.orders
+  for select using (public.is_admin());
+
+drop policy if exists "orders admin update" on public.orders;
+create policy "orders admin update" on public.orders
+  for update using (public.is_admin()) with check (public.is_admin());
+
+drop policy if exists "orders admin delete" on public.orders;
+create policy "orders admin delete" on public.orders
+  for delete using (public.is_admin());
+
+-- ---------------------------------------------------------------------------
 -- Photo storage (public bucket: anyone can view, only the admin can change)
 -- ---------------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

@@ -133,13 +133,14 @@ const PAYMENTS: {
   title: string;
   text: string;
   personalOnly?: boolean;
-  onlineOnly?: boolean;
+  /** only for parcel goods: tables and kitchens are paid at the handover */
+  parcelOnly?: boolean;
 }[] = [
   {
-    key: "karta",
-    title: "Online platba",
-    text: "Platební karta, Apple Pay, Google Pay nebo bankovní tlačítko přes zabezpečenou platební bránu.",
-    onlineOnly: true,
+    key: "online",
+    title: "Online bankovním převodem",
+    text: "Vyberete svou banku a platbu hned potvrdíte ve svém internetovém bankovnictví. Přes zabezpečenou platební bránu Comgate.",
+    parcelOnly: true,
   },
   {
     key: "misto",
@@ -161,9 +162,11 @@ export default function Checkout({
   const cart = useStore($cart);
   const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
   const totals = useMemo(() => calcTotals(cart, byId, shipping), [cart, byId, shipping]);
-  const paymentOptions = PAYMENTS.filter(
-    (p) => (!p.personalOnly || totals.hasPersonal) && (!p.onlineOnly || PAYMENT_GATEWAY_LIVE)
-  );
+  const paymentOptions = PAYMENT_GATEWAY_LIVE
+    ? PAYMENTS.filter((p) => (!p.personalOnly || totals.hasPersonal) && (!p.parcelOnly || !totals.hasPersonal))
+    : [];
+  const [sending, setSending] = useState(false);
+  const [sendError, setSendError] = useState("");
 
   const [form, setForm] = useState<CheckoutForm>(() => loadForm());
   const [step, setStep] = useState<number>(() => stepFromHash());
@@ -242,10 +245,38 @@ export default function Checkout({
       if (Object.keys(err).length) return focusFirstError();
       goTo(3);
     } else {
-      // The payment gateway is not connected yet, so this step only validates.
-      setErrors(validatePayment(form, totals.hasPersonal));
+      const err = validatePayment(form, totals.hasPersonal);
+      setErrors(err);
+      if (Object.keys(err).length || !PAYMENT_GATEWAY_LIVE || sending) return;
+      void placeOrder();
     }
   };
+
+  // the server checks everything again and computes the prices itself
+  async function placeOrder() {
+    setSending(true);
+    setSendError("");
+    try {
+      const res = await fetch("/api/objednavka", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ form, cart }),
+      });
+      const data = (await res.json()) as { ok?: boolean; redirect?: string; error?: string };
+      if (data.ok && data.redirect) {
+        window.location.href = data.redirect;
+        return;
+      }
+      setSendError(
+        data.error && data.error !== "invalid"
+          ? data.error
+          : "Některý údaj nesedí. Zkontrolujte prosím předchozí kroky."
+      );
+    } catch {
+      setSendError("Objednávku se nepodařilo odeslat. Zkontrolujte připojení a zkuste to znovu.");
+    }
+    setSending(false);
+  }
 
   const card = "rounded-[22px] bg-surface p-6 sm:p-8";
   const primaryBtn =
@@ -436,12 +467,19 @@ export default function Checkout({
               </label>
               {errors.agree && <p className="mt-2 text-xs text-danger">{errors.agree}</p>}
 
-              <div className="mt-6 rounded-2xl bg-footer px-5 py-4 text-[13px] leading-relaxed text-body">
-                <strong className="text-ink">Online platby právě připravujeme.</strong> Objednávku zde zatím nelze
-                odeslat. Chcete-li objednat hned, napište nám na{" "}
-                <a href={`mailto:${contact.email}`} className="text-teal underline">{contact.email}</a> nebo
-                zavolejte na {contact.phone}.
-              </div>
+              {!PAYMENT_GATEWAY_LIVE && (
+                <div className="mt-6 rounded-2xl bg-footer px-5 py-4 text-[13px] leading-relaxed text-body">
+                  <strong className="text-ink">Online platby právě připravujeme.</strong> Objednávku zde zatím nelze
+                  odeslat. Chcete-li objednat hned, napište nám na{" "}
+                  <a href={`mailto:${contact.email}`} className="text-teal underline">{contact.email}</a> nebo
+                  zavolejte na {contact.phone}.
+                </div>
+              )}
+              {sendError && (
+                <p role="alert" className="mt-6 rounded-2xl bg-footer px-5 py-4 text-[13px] text-danger">
+                  {sendError}
+                </p>
+              )}
             </>
           )}
 
@@ -456,8 +494,12 @@ export default function Checkout({
                 POKRAČOVAT
               </button>
             ) : (
-              <button type="submit" className={primaryBtn} disabled={!form.payment || !form.agree}>
-                ZAPLATIT A ODESLAT OBJEDNÁVKU
+              <button
+                type="submit"
+                className={primaryBtn}
+                disabled={!PAYMENT_GATEWAY_LIVE || !form.payment || !form.agree || sending}
+              >
+                {sending ? "ODESÍLÁM…" : form.payment === "misto" ? "ODESLAT OBJEDNÁVKU" : "ZAPLATIT A ODESLAT OBJEDNÁVKU"}
               </button>
             )}
           </div>

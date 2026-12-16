@@ -6,10 +6,11 @@ import { Login, SetNewPassword } from "./Login";
 import { ProductsTab } from "./ProductsTab";
 import { PagesTab } from "./PagesTab";
 import { InboxTab } from "./InboxTab";
+import { OrdersTab } from "./OrdersTab";
 import { SettingsTab } from "./SettingsTab";
 import { Button, Toast, type Notify } from "./ui";
 
-type TabKey = "pages" | "products" | "inbox" | "settings";
+type TabKey = "pages" | "products" | "orders" | "inbox" | "settings";
 
 function Centered({ children }: { children: React.ReactNode }) {
   return (
@@ -92,6 +93,7 @@ export default function AdminApp() {
   const tabs: { key: TabKey; label: string; badge?: number }[] = [
     { key: "pages", label: "Úpravy stránek" },
     { key: "products", label: "Produkty" },
+    { key: "orders", label: "Objednávky" },
     { key: "inbox", label: "Poptávky", badge: unread },
     { key: "settings", label: "Nastavení" },
   ];
@@ -151,6 +153,7 @@ export default function AdminApp() {
       <main className="mx-auto max-w-[1080px] px-5 py-8 pb-24">
         {tab === "pages" && <PagesTab />}
         {tab === "products" && <ProductsTab notify={notify} />}
+        {tab === "orders" && <OrdersTab notify={notify} />}
         {tab === "inbox" && <InboxTab notify={notify} onChanged={refreshUnread} />}
         {tab === "settings" && <SettingsTab notify={notify} />}
       </main>

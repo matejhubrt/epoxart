@@ -1,0 +1,157 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Pill from "../../components/Pill.astro";
+import { getSiteData } from "../../lib/data";
+import { formatKc } from "../../lib/products";
+import { getPaymentStatus } from "../../lib/server/comgate";
+import { findOrderByToken, markCancelled, markPaid, sendOrderMails } from "../../lib/server/orders";
+
+export const prerender = false;
+
+const { content } = await getSiteData();
+const { texts } = content;
+
+// the link carries the order's secret token (order numbers alone are guessable)
+let order = await findOrderByToken(Astro.url.searchParams.get("o") ?? "");
+
+// back from the gateway before Comgate's notification arrived: ask Comgate directly
+if (order?.status === "ceka_na_platbu" && order.comgate_trans_id) {
+  try {
+    const { status } = await getPaymentStatus(order.comgate_trans_id);
+    if (status === "PAID") {
+      // only the call that actually changed the order sends the e-mails
+      const changed = await markPaid(order.comgate_trans_id);
+      if (changed) await sendOrderMails(changed, true);
+    } else if (status === "CANCELLED") {
+      await markCancelled(order.comgate_trans_id);
+    }
+    order = await findOrderByToken(order.token);
+  } catch (e) {
+    console.error("[objednavka/hotovo] status check failed:", e);
+  }
+}
+
+const state = !order
+  ? "missing"
+  : order.status === "zaplaceno" || order.status === "vyrizeno"
+    ? "paid"
+    : order.status === "nova"
+      ? "accepted"
+      : order.status === "zruseno"
+        ? "cancelled"
+        : "pending";
+---
+
+<Layout title="Objednávka" description="Stav objednávky EpoxArt." noindex>
+  <div class="mx-auto max-w-[720px] px-[28px] py-20 text-center">
+    {state === "missing" && (
+      <>
+        <h1 class="font-display text-[40px] font-medium sm:text-[52px]">Objednávku jsme nenašli</h1>
+        <p class="mt-4 text-[15px] leading-relaxed text-body">
+          Odkaz je neúplný nebo neplatný. Pokud jste objednávali, napište nám na {texts.email} nebo
+          zavolejte na {texts.phone1}.
+        </p>
+      </>
+    )}
+
+    {order && (
+      <>
+        <p class="font-mono text-xs tracking-[0.28em] text-amber">OBJEDNÁVKA Č. {order.number}</p>
+        {order.test && <p class="mt-2 text-xs text-danger">Testovací objednávka, nic se neplatilo.</p>}
+
+        {state === "paid" && (
+          <>
+            <h1 class="mt-5 font-display text-[40px] font-medium sm:text-[52px]">Děkujeme, máme zaplaceno</h1>
+            <p class="mt-4 text-[15px] leading-relaxed text-body">
+              Platba {formatKc(order.total)} proběhla v pořádku. Potvrzení jsme poslali na {order.email} a
+              ozveme se, jakmile zboží odešleme.
+            </p>
+          </>
+        )}
+        {state === "accepted" && (
+          <>
+            <h1 class="mt-5 font-display text-[40px] font-medium sm:text-[52px]">Děkujeme za objednávku</h1>
+            <p class="mt-4 text-[15px] leading-relaxed text-body">
+              Objednávku jsme přijali a potvrzení poslali na {order.email}. Brzy se vám ozveme a
+              domluvíme termín předání; zaplatíte při něm.
+            </p>
+          </>
+        )}
+        {state === "pending" && (
+          <>
+            <h1 class="mt-5 font-display text-[40px] font-medium sm:text-[52px]">Čekáme na potvrzení platby</h1>
+            <p class="mt-4 text-[15px] leading-relaxed text-body">
+              Banka nám platbu zatím nepotvrdila. Jakmile ji potvrdí, pošleme vám e-mail na {order.email}.
+              Stránku můžete za chvíli obnovit.
+            </p>
+          </>
+        )}
+        {state === "cancelled" && (
+          <>
+            <h1 class="mt-5 font-display text-[40px] font-medium sm:text-[52px]">Platba neproběhla</h1>
+            <p class="mt-4 text-[15px] leading-relaxed text-body">
+              Objednávka je uložená, jen ještě není zaplacená. Můžete to zkusit znovu, nebo nám napište na
+              {" "}{texts.email}.
+            </p>
+            <button
+              type="button"
+              data-retry={order.token}
+              class="btn-press mt-8 rounded-full bg-teal px-9 py-3.5 text-[13px] tracking-[0.06em] text-page hover:bg-teal-hover disabled:opacity-60"
+            >
+              ZAPLATIT ZNOVU
+            </button>
+            <p data-retry-error hidden class="mt-3 text-sm text-danger"></p>
+          </>
+        )}
+      </>
+    )}
+
+    <div class="mt-10">
+      <Pill href="/produkty" variant="outline">ZPĚT DO OBCHODU</Pill>
+    </div>
+  </div>
+
+  {/* the order is stored: the cart and the typed details are no longer needed */}
+  {order && <div data-order-placed hidden></div>}
+</Layout>
+
+<script>
+  import { $cart } from "../../lib/cart";
+
+  if (document.querySelector("[data-order-placed]")) {
+    $cart.set({});
+    try {
+      sessionStorage.removeItem("epoxart_checkout");
+    } catch {
+      /* private mode */
+    }
+  }
+
+  const retry = document.querySelector<HTMLButtonElement>("[data-retry]");
+  retry?.addEventListener("click", async () => {
+    retry.disabled = true;
+    const errorBox = document.querySelector<HTMLElement>("[data-retry-error]");
+    try {
+      const res = await fetch("/api/objednavka/zaplatit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: retry.dataset.retry }),
+      });
+      const data = (await res.json()) as { ok?: boolean; redirect?: string; error?: string };
+      if (data.ok && data.redirect) {
+        window.location.href = data.redirect;
+        return;
+      }
+      if (errorBox) {
+        errorBox.textContent = data.error ?? "Platbu se nepodařilo založit.";
+        errorBox.hidden = false;
+      }
+    } catch {
+      if (errorBox) {
+        errorBox.textContent = "Platbu se nepodařilo založit. Zkontrolujte připojení.";
+        errorBox.hidden = false;
+      }
+    }
+    retry.disabled = false;
+  });
+</script>
