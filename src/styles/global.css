@@ -177,6 +177,24 @@ a.img-zoom:hover img {
   transform: scaleX(1);
 }
 
+/* moving between pages: the old page fades into the new one instead of a hard reload flash,
+   and the header stays put (browsers without this feature just load the page as before) */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.28s;
+  }
+}
+.site-header {
+  view-transition-name: site-header;
+}
+::view-transition-group(site-header) {
+  animation-duration: 0s;
+}
+
 /* keyboard focus: a clear ring on links and buttons (mouse clicks do not show it) */
 :where(a, button, summary, [tabindex]):focus-visible {
   outline: 2px solid var(--color-teal);

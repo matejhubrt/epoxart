@@ -1,9 +1,11 @@
 ---
 import "../styles/fonts.css";
 import "../styles/global.css";
-// the two font files every page needs first (body text and headings), fetched early
+// the font files every page needs first (body text, headings, and the 600 weight of the EPOXART
+// wordmark: without it the browser fakes bold from the 500 weight for a moment, then swaps)
 import groteskLatin from "@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url";
 import cormorantLatin from "@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2?url";
+import cormorantLatin600 from "@fontsource/cormorant-garamond/files/cormorant-garamond-latin-600-normal.woff2?url";
 import Nav from "../components/Nav.astro";
 import Footer from "../components/Footer.astro";
 import { getSiteData } from "../lib/data";
@@ -121,6 +123,7 @@ const pageTitle = `${title} · ${SITE_NAME}`;
 
     <link rel="preload" as="font" type="font/woff2" href={groteskLatin} crossorigin />
     <link rel="preload" as="font" type="font/woff2" href={cormorantLatin} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={cormorantLatin600} crossorigin />
   </head>
   <body class="min-h-screen bg-page" data-bare={bare ? "1" : undefined}>
     <a href="#obsah" class="skip-link">Přeskočit na obsah</a>
