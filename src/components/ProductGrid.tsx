@@ -74,26 +74,30 @@ export default function ProductGrid({
         <div className="card-in mt-10 rounded-[26px] bg-surface px-8 py-14 text-center sm:px-14">
           <p className="font-mono text-xs tracking-[0.28em] text-amber">PŘIPRAVUJEME</p>
           <h2 className="mt-4 font-display text-[34px] font-medium leading-tight sm:text-[42px]">
-            {cat === "vse" ? "Nabídku právě připravujeme" : "Tuto kolekci právě připravujeme"}
+            {cat === "vse" ? "Hotové kousky právě připravujeme" : "Tuto kolekci právě připravujeme"}
           </h2>
-          <p className="mx-auto mt-4 max-w-[520px] text-[15px] leading-relaxed text-body">
-            Nové kousky z naší dílny přibudou již brzy. Mezitím si můžete navrhnout vlastní
-            stůl v konfigurátoru, nebo nám napište a rádi vám poradíme.
+          <p className="mx-auto mt-4 max-w-[540px] text-[15px] leading-relaxed text-body">
+            Na nabídce hotových produktů pracujeme. Většinu toho, co vyrobíme, děláme na zakázku:
+            jídelní a konferenční stoly, prkénka i kuchyňské linky. Podívejte se, co už v naší dílně
+            vzniklo, nebo si navrhněte vlastní stůl.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <a
-              href="/vyroba-na-miru"
+              href="/galerie"
               className="btn-press rounded-full bg-teal px-8 py-3.5 text-[13px] tracking-[0.06em] text-page hover:bg-teal-hover"
+            >
+              PROHLÉDNOUT GALERII
+            </a>
+            <a
+              href="/vyroba-na-miru"
+              className="btn-press rounded-full border border-ink px-8 py-3.5 text-[13px] tracking-[0.06em] text-ink hover:bg-ink hover:text-page"
             >
               NAVRHNOUT VLASTNÍ STŮL
             </a>
-            <a
-              href="/kontakt"
-              className="btn-press rounded-full border border-ink px-8 py-3.5 text-[13px] tracking-[0.06em] text-ink hover:bg-ink hover:text-page"
-            >
-              NAPSAT NÁM
-            </a>
           </div>
+          <a href="/kontakt" className="mt-5 inline-block py-2 text-sm text-brown-link hover:text-teal">
+            nebo nám napište →
+          </a>
         </div>
       )}
 
