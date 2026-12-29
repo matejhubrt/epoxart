@@ -10,6 +10,35 @@ const CHIPS: { key: CatFilter; label: string }[] = [
   ...CATEGORY_KEYS.map((key) => ({ key, label: CATEGORY_LABELS[key] })),
 ];
 
+/** What an empty list says, per filter: each points to what makes sense for that category. */
+type Link = { href: string; label: string };
+const COMING_SOON: Partial<Record<CatFilter, { title: string; text: string; primary: Link; secondary: Link }>> = {
+  vse: {
+    title: "Hotové kousky právě připravujeme",
+    text: "Na nabídce hotových produktů pracujeme. Většinu toho, co vyrobíme, děláme na zakázku: jídelní a konferenční stoly, prkénka i kuchyňské linky. Podívejte se, co už v naší dílně vzniklo.",
+    primary: { href: "/galerie", label: "PROHLÉDNOUT GALERII" },
+    secondary: { href: "/vyroba-na-miru", label: "NAVRHNOUT VLASTNÍ STŮL" },
+  },
+  stoly: {
+    title: "Hotové stoly právě připravujeme",
+    text: "Stoly vyrábíme hlavně na zakázku, přesně podle vašeho prostoru. Navrhněte si vlastní v konfigurátoru, nebo se podívejte, jaké stoly už v naší dílně vznikly.",
+    primary: { href: "/vyroba-na-miru", label: "NAVRHNOUT VLASTNÍ STŮL" },
+    secondary: { href: "/galerie", label: "PROHLÉDNOUT GALERII" },
+  },
+  prkenka: {
+    title: "Prkénka právě připravujeme",
+    text: "Nová prkénka z naší dílny přibudou brzy. Hledáte prkénko na míru nebo jako dárek? Napište nám, rádi ho pro vás vyrobíme.",
+    primary: { href: "/kontakt?predmet=Prk%C3%A9nko%20na%20m%C3%ADru", label: "NAPSAT NÁM" },
+    secondary: { href: "/galerie", label: "PROHLÉDNOUT GALERII" },
+  },
+};
+const COMING_SOON_OTHER = {
+  title: "Tuto kolekci právě připravujeme",
+  text: "Nové kousky z naší dílny přibudou brzy. Mezitím se podívejte, co už vzniklo, nebo nám napište.",
+  primary: { href: "/galerie", label: "PROHLÉDNOUT GALERII" },
+  secondary: { href: "/kontakt", label: "NAPSAT NÁM" },
+};
+
 export default function ProductGrid({
   products: all,
   categories,
@@ -70,36 +99,30 @@ export default function ProductGrid({
         })}
       </div>
 
-      {products.length === 0 && (
-        <div className="card-in mt-10 rounded-[26px] bg-surface px-8 py-14 text-center sm:px-14">
-          <p className="font-mono text-xs tracking-[0.28em] text-amber">PŘIPRAVUJEME</p>
-          <h2 className="mt-4 font-display text-[34px] font-medium leading-tight sm:text-[42px]">
-            {cat === "vse" ? "Hotové kousky právě připravujeme" : "Tuto kolekci právě připravujeme"}
-          </h2>
-          <p className="mx-auto mt-4 max-w-[540px] text-[15px] leading-relaxed text-body">
-            Na nabídce hotových produktů pracujeme. Většinu toho, co vyrobíme, děláme na zakázku:
-            jídelní a konferenční stoly, prkénka i kuchyňské linky. Podívejte se, co už v naší dílně
-            vzniklo, nebo si navrhněte vlastní stůl.
-          </p>
-          <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <a
-              href="/galerie"
-              className="btn-press rounded-full bg-teal px-8 py-3.5 text-[13px] tracking-[0.06em] text-page hover:bg-teal-hover"
-            >
-              PROHLÉDNOUT GALERII
-            </a>
-            <a
-              href="/vyroba-na-miru"
-              className="btn-press rounded-full border border-ink px-8 py-3.5 text-[13px] tracking-[0.06em] text-ink hover:bg-ink hover:text-page"
-            >
-              NAVRHNOUT VLASTNÍ STŮL
-            </a>
+      {products.length === 0 && (() => {
+        const msg = COMING_SOON[cat] ?? COMING_SOON_OTHER;
+        return (
+          <div key={cat} className="card-in mt-10 rounded-[26px] bg-surface px-8 py-14 text-center sm:px-14">
+            <p className="font-mono text-xs tracking-[0.28em] text-amber">PŘIPRAVUJEME</p>
+            <h2 className="mt-4 font-display text-[34px] font-medium leading-tight sm:text-[42px]">{msg.title}</h2>
+            <p className="mx-auto mt-4 max-w-[540px] text-[15px] leading-relaxed text-body">{msg.text}</p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <a
+                href={msg.primary.href}
+                className="btn-press rounded-full bg-teal px-8 py-3.5 text-[13px] tracking-[0.06em] text-page hover:bg-teal-hover"
+              >
+                {msg.primary.label}
+              </a>
+              <a
+                href={msg.secondary.href}
+                className="btn-press rounded-full border border-ink px-8 py-3.5 text-[13px] tracking-[0.06em] text-ink hover:bg-ink hover:text-page"
+              >
+                {msg.secondary.label}
+              </a>
+            </div>
           </div>
-          <a href="/kontakt" className="mt-5 inline-block py-2 text-sm text-brown-link hover:text-teal">
-            nebo nám napište →
-          </a>
-        </div>
-      )}
+        );
+      })()}
 
       <div className="mt-8 grid grid-cols-1 gap-[22px] sm:grid-cols-2 lg:grid-cols-3">
         {products.map((p, i) => (
