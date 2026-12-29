@@ -1,0 +1,12 @@
+---
+// The owner's mark, written straight into the page instead of loaded as an <img>: no separate
+// request and no decoding step, so it never blinks when moving between pages.
+import logo from "../../public/logo.svg?raw";
+
+interface Props {
+  class?: string;
+}
+const { class: className = "" } = Astro.props;
+---
+
+<span aria-hidden="true" class:list={["block shrink-0 [&>svg]:block [&>svg]:h-full [&>svg]:w-full", className]} set:html={logo} />
