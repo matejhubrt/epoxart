@@ -2,6 +2,7 @@
 import Layout from "../../layouts/Layout.astro";
 import Pill from "../../components/Pill.astro";
 import { getSiteData } from "../../lib/data";
+import { phoneHref } from "../../lib/content";
 import { formatKc } from "../../lib/products";
 import { getPaymentStatus } from "../../lib/server/comgate";
 import { findOrderByToken, markCancelled, markPaid, sendOrderMails } from "../../lib/server/orders";
@@ -49,7 +50,7 @@ const state = !order
         <h1 class="font-display text-[40px] font-medium sm:text-[52px]">Objednávku jsme nenašli</h1>
         <p class="mt-4 text-[15px] leading-relaxed text-body">
           Odkaz je neúplný nebo neplatný. Pokud jste objednávali, napište nám na {texts.email} nebo
-          zavolejte na {texts.phone1}.
+          zavolejte na <a href={phoneHref(texts.phone1)} class="text-teal underline underline-offset-2">{texts.phone1}</a>.
         </p>
       </>
     )}

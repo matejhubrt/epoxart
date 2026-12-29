@@ -207,12 +207,12 @@ export default function Checkout({
 
   if (totals.lines.length === 0) {
     return (
-      <div className="rounded-[22px] bg-surface px-10 py-16 text-center">
+      <div className="rounded-[22px] bg-surface px-5 py-16 text-center sm:px-10">
         <p className="text-lg">V košíku nic není</p>
         <p className="mt-2 text-sm text-muted">Nejdřív přidejte zboží do košíku.</p>
         <a
           href="/produkty"
-          className="btn-press mt-7 rounded-full bg-ink px-[34px] py-[17px] text-[13px] tracking-[0.06em] text-page"
+          className="btn-press mt-7 rounded-full bg-ink px-4 py-[17px] text-[13px] tracking-[0.06em] text-page sm:px-[34px]"
         >
           PROHLÉDNOUT PRODUKTY
         </a>

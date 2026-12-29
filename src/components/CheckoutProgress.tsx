@@ -21,7 +21,7 @@ export default function CheckoutProgress({
           const fill = done ? 1 : active ? Math.min(1, Math.max(0, currentFill)) : 0;
           const label = (
             <>
-              <span className="font-mono text-[10.5px] tracking-[0.14em] text-faint sm:text-[11px]">
+              <span className="font-mono text-xs tracking-[0.14em] text-faint">
                 {done ? "✓" : String(i + 1).padStart(2, "0")}
               </span>
               <span className="mt-0.5 block text-[12px] sm:text-[13.5px]">{s.label}</span>

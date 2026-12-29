@@ -52,16 +52,16 @@ export default function CartView({
 
   if (entries.length === 0) {
     return (
-      <div className="rounded-[22px] bg-surface px-10 py-16 text-center">
+      <div className="rounded-[22px] bg-surface px-5 py-16 text-center sm:px-10">
         <p className="text-lg">Košík je zatím prázdný</p>
         <p className="mt-2 text-sm text-muted">
           Prohlédněte si naše produkty nebo si nechte vyrobit kus na míru.
         </p>
         <div className="mt-7 flex flex-wrap justify-center gap-4">
-          <a href="/produkty" className="rounded-full bg-ink px-[34px] py-[17px] text-[13px] tracking-[0.06em] text-page">
+          <a href="/produkty" className="whitespace-nowrap rounded-full bg-ink px-4 py-[17px] text-[13px] tracking-[0.06em] text-page sm:px-[34px]">
             PROHLÉDNOUT PRODUKTY
           </a>
-          <a href="/vyroba-na-miru" className="rounded-full border border-ink px-[34px] py-[17px] text-[13px] tracking-[0.06em] text-ink">
+          <a href="/vyroba-na-miru" className="whitespace-nowrap rounded-full border border-ink px-4 py-[17px] text-[13px] tracking-[0.06em] text-ink sm:px-[34px]">
             VÝROBA NA MÍRU
           </a>
         </div>

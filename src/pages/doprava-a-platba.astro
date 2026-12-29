@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import LegalSection from "../components/LegalSection.astro";
 import { getSiteData } from "../lib/data";
+import { phoneHref } from "../lib/content";
 import { formatKc } from "../lib/products";
 import { PAYMENT_GATEWAY_LIVE } from "../lib/shop";
 
@@ -79,7 +80,7 @@ const { texts, shipping } = content;
       <LegalSection title="Máte otázku?">
         <p>
           Napište nám na <a href={`mailto:${texts.email}`}>{texts.email}</a> nebo zavolejte na
-          {" "}{texts.phone1}. Úplné znění najdete v{" "}
+          {" "}<a href={phoneHref(texts.phone1)}>{texts.phone1}</a>. Úplné znění najdete v{" "}
           <a href="/obchodni-podminky">obchodních podmínkách</a>.
         </p>
       </LegalSection>

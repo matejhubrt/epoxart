@@ -102,20 +102,20 @@ export default function ProductGrid({
       {products.length === 0 && (() => {
         const msg = COMING_SOON[cat] ?? COMING_SOON_OTHER;
         return (
-          <div key={cat} className="card-in mt-10 rounded-[26px] bg-surface px-8 py-14 text-center sm:px-14">
+          <div key={cat} className="card-in mt-10 rounded-[26px] bg-surface px-5 py-14 text-center sm:px-14">
             <p className="font-mono text-xs tracking-[0.28em] text-amber">PŘIPRAVUJEME</p>
             <h2 className="mt-4 font-display text-[34px] font-medium leading-tight sm:text-[42px]">{msg.title}</h2>
             <p className="mx-auto mt-4 max-w-[540px] text-[15px] leading-relaxed text-body">{msg.text}</p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <a
                 href={msg.primary.href}
-                className="btn-press rounded-full bg-teal px-8 py-3.5 text-[13px] tracking-[0.06em] text-page hover:bg-teal-hover"
+                className="btn-press rounded-full bg-teal px-4 py-3.5 text-xs sm:px-8 sm:text-[13px] tracking-[0.06em] text-page hover:bg-teal-hover"
               >
                 {msg.primary.label}
               </a>
               <a
                 href={msg.secondary.href}
-                className="btn-press rounded-full border border-ink px-8 py-3.5 text-[13px] tracking-[0.06em] text-ink hover:bg-ink hover:text-page"
+                className="btn-press rounded-full border border-ink px-4 py-3.5 text-xs sm:px-8 sm:text-[13px] tracking-[0.06em] text-ink hover:bg-ink hover:text-page"
               >
                 {msg.secondary.label}
               </a>

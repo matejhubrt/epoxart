@@ -58,7 +58,8 @@ export default function ContactForm({
 
   if (status === "sent") {
     return (
-      <div className="rounded-[22px] bg-teal-wash p-8 text-teal">
+      // focused, so screen readers read it out and keyboard users do not lose their place
+      <div role="status" tabIndex={-1} ref={(el) => el?.focus()} className="rounded-[22px] bg-teal-wash p-8 text-teal outline-none">
         {sentText}
       </div>
     );
@@ -105,7 +106,7 @@ export default function ContactForm({
       </div>
 
       {status === "error" && (
-        <p className="mt-4 text-sm text-danger">
+        <p role="alert" className="mt-4 text-sm text-danger">
           Zprávu se nepodařilo odeslat. Zkuste to prosím znovu nebo nám zavolejte.
         </p>
       )}
@@ -113,7 +114,7 @@ export default function ContactForm({
       <button
         type="submit"
         disabled={status === "sending"}
-        className="mt-6 rounded-full bg-teal px-8 py-3.5 text-[13px] tracking-[0.06em] text-page transition-colors hover:bg-teal-hover disabled:opacity-60"
+        className="mt-6 whitespace-nowrap rounded-full bg-teal px-6 py-3.5 sm:px-8 text-[13px] tracking-[0.06em] text-page transition-colors hover:bg-teal-hover disabled:opacity-60"
       >
         {status === "sending" ? "ODESÍLÁM…" : submitLabel}
       </button>

@@ -2,6 +2,7 @@
 import Layout from "../layouts/Layout.astro";
 import LegalSection from "../components/LegalSection.astro";
 import { getSiteData } from "../lib/data";
+import { phoneHref } from "../lib/content";
 import { PAYMENT_GATEWAY_LIVE } from "../lib/shop";
 
 const { content } = await getSiteData();
@@ -34,7 +35,7 @@ const effective = "16. 11. 2026";
           <li>Sídlo/Adresa podnikání: {texts.address}</li>
           <li>Zápis v registru: Zapsán v živnostenském rejstříku vedeném Městským úřadem v Příbrami</li>
           <li>E-mail: <a href={`mailto:${texts.email}`}>{texts.email}</a></li>
-          <li>Telefon: {texts.phone1}</li>
+          <li>Telefon: <a href={phoneHref(texts.phone1)}>{texts.phone1}</a></li>
         </ul>
         <p>(dále jen „Správce").</p>
         <p>

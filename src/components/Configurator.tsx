@@ -257,7 +257,8 @@ function InquiryForm({ cfg }: { cfg: Config }) {
 
   if (status === "sent") {
     return (
-      <div className="rounded-[22px] bg-teal-wash p-7 text-teal">
+      // focused, so screen readers read it out and keyboard users do not lose their place
+      <div role="status" tabIndex={-1} ref={(el) => el?.focus()} className="rounded-[22px] bg-teal-wash p-7 text-teal outline-none">
         Děkujeme! Vaše poptávka byla odeslána — brzy se vám ozveme.
       </div>
     );
@@ -307,14 +308,14 @@ function InquiryForm({ cfg }: { cfg: Config }) {
           className="hidden"
         />
         {status === "error" && (
-          <p className="text-sm text-danger">
+          <p role="alert" className="text-sm text-danger">
             Poptávku se nepodařilo odeslat. Zkuste to prosím znovu nebo nám zavolejte.
           </p>
         )}
         <button
           type="submit"
           disabled={status === "sending"}
-          className="mt-1 rounded-full bg-teal px-8 py-3.5 text-[13px] tracking-[0.06em] text-page transition-colors hover:bg-teal-hover disabled:opacity-60"
+          className="mt-1 whitespace-nowrap rounded-full bg-teal px-6 py-3.5 sm:px-8 text-[13px] tracking-[0.06em] text-page transition-colors hover:bg-teal-hover disabled:opacity-60"
         >
           {status === "sending" ? "ODESÍLÁM…" : "ODESLAT POPTÁVKU"}
         </button>
@@ -406,7 +407,7 @@ function PigmentPicker({
         >
           {groups.map((g) => (
             <div key={g.title} className="mb-1 last:mb-0">
-              <div className="px-2 pb-1 pt-2 text-[11px] tracking-[0.08em] text-faint">{g.title}</div>
+              <div className="px-2 pb-1 pt-2 text-xs tracking-[0.08em] text-faint">{g.title}</div>
               <div className="grid grid-cols-1 sm:grid-cols-2">
                 {g.list.map((p) => {
                   const active = p.label === value.label;
@@ -491,12 +492,12 @@ export default function Configurator({
         <div className="overflow-hidden rounded-[26px] bg-[radial-gradient(120%_90%_at_50%_35%,var(--color-surface),var(--color-warm))] px-2 py-6 sm:px-4">
           <TablePreview cfg={cfg} pigment={pigment} />
         </div>
-        <p className="mt-4 whitespace-pre-line text-center font-mono text-[11px] leading-relaxed text-faint">
+        <p className="mt-4 whitespace-pre-line text-center font-mono text-xs leading-relaxed text-faint">
           {summary.line1}
           {"\n"}
           {summary.line2}
         </p>
-        <p className="mt-2 text-center text-[11.5px] leading-relaxed text-faint">
+        <p className="mt-2 text-center text-xs leading-relaxed text-faint">
           Každá deska je originál. Kresba dřeva i tvar řeky se na vašem stole budou lišit, barvy jsou orientační.
         </p>
       </div>
@@ -753,7 +754,7 @@ function WoodGuide({
           </div>
           {/* the bundled sample photos must be credited; the owner's own photos need no credit */}
           {!info.photo && (
-            <p className="mt-4 text-[11px] text-faint">
+            <p className="mt-4 text-xs text-faint">
               Foto: Achim Raschka,{" "}
               <a
                 href={`https://commons.wikimedia.org/wiki/File:${WOOD_PHOTO_SOURCE[shown]}`}

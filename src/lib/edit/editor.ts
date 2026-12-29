@@ -88,6 +88,7 @@ const CSS = `
 .ea-on [data-edit-text]:empty::before{content:"(prázdné – klikněte a napište text)";opacity:.55}
 .ea-on [data-edit-text].ea-changed{outline-color:rgba(200,138,58,.9)}
 .ea-on [data-edit-image]{cursor:pointer}
+.ea-on [data-edit-empty]{display:block!important}
 .ea-badge{position:absolute;top:12px;right:12px;z-index:30;display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;background:#2b2420;color:#faf7f1;padding:9px 16px;font:500 13px/1 "Space Grotesk Variable","Space Grotesk",system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.28)}
 .ea-badge:hover{background:#1f6e63}
 .ea-badge[disabled]{opacity:.7;cursor:progress}
