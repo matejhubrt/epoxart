@@ -7,6 +7,9 @@ export interface SiteTexts {
   heroText: string;
   customTitle: string;
   customText: string;
+  /** home page: the call to get in touch, under "Co vyrábíme" */
+  callTitle: string;
+  callText: string;
   collectionsTitle: string;
   subStoly: string;
   subPrkenka: string;
@@ -236,6 +239,8 @@ export const DEFAULT_CONTENT: SiteContent = {
     customTitle: "Navrhněte si kus, který bude jen váš.",
     customText:
       "Vyberte dřevo, odstín pryskyřice, tvar desky a směr řeky — a my z toho vytvoříme originál.",
+    callTitle: "Ozvěte se nám",
+    callText: "Zavolejte nebo napište. Rádi vám poradíme se stolem, prkénkem i kuchyní a poptávka je nezávazná.",
     collectionsTitle: "Co vyrábíme",
     subStoly: "Jídelní & konferenční",
     subPrkenka: "Kuchyňská & servírovací",

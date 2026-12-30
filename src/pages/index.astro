@@ -8,6 +8,7 @@ import OrderSteps from "../components/OrderSteps.astro";
 import Reviews from "../components/Reviews.astro";
 import FaqList from "../components/FaqList.astro";
 import { getSiteData } from "../lib/data";
+import { phoneHref } from "../lib/content";
 import { CATEGORY_LABELS, HOME_CATEGORY_KEYS, categoryHref, type CategoryKey } from "../lib/products";
 
 const { content } = await getSiteData();
@@ -146,6 +147,25 @@ const heroPhoto = Boolean(images.hero);
       </div>
     </section>
   )}
+
+  <!-- call to get in touch: right after what the shop makes, on the page itself (no tile) -->
+  <section class="mx-auto max-w-content px-[28px] py-16 text-center">
+    <h2 data-reveal data-edit-text="callTitle" class="font-display text-[38px] font-medium leading-[1.05] sm:text-[48px]">
+      {texts.callTitle}
+    </h2>
+    <p
+      data-reveal
+      data-edit-text="callText"
+      style="transition-delay:.08s"
+      class="mx-auto mt-4 max-w-[480px] text-[15px] leading-relaxed text-body"
+    >
+      {texts.callText}
+    </p>
+    <div data-reveal style="transition-delay:.16s" class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+      <Pill href={phoneHref(texts.phone1)} variant="teal">ZAVOLAT {texts.phone1}</Pill>
+      <Pill href="/kontakt" variant="outline">NAPSAT NÁM</Pill>
+    </div>
+  </section>
 
   <InfoCards listKey="why" cards={content.blocks.why} reveal />
 
