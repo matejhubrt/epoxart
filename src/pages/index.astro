@@ -161,9 +161,17 @@ const heroPhoto = Boolean(images.hero);
     >
       {texts.callText}
     </p>
-    <div data-reveal style="transition-delay:.16s" class="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-      <Pill href={phoneHref(texts.phone1)} variant="teal">ZAVOLAT {texts.phone1}</Pill>
-      <Pill href="/kontakt" variant="outline">NAPSAT NÁM</Pill>
+    <div
+      data-reveal
+      style="transition-delay:.16s"
+      class="mt-5 flex flex-col items-center justify-center font-display text-[28px] font-medium sm:flex-row sm:gap-x-12 sm:text-[32px]"
+    >
+      {[texts.phone1, texts.phone2].filter(Boolean).map((phone) => (
+        <a href={phoneHref(phone)} class="whitespace-nowrap py-1.5 text-teal transition-colors hover:text-teal-hover">{phone}</a>
+      ))}
+    </div>
+    <div data-reveal style="transition-delay:.24s" class="mt-6">
+      <Pill href="/kontakt" variant="teal">NAPSAT NÁM</Pill>
     </div>
   </section>
 

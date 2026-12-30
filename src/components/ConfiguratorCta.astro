@@ -12,8 +12,9 @@ const { href, tone = "light" } = Astro.props;
   href={href}
   class:list={[
     "cfg-cta group relative inline-flex items-center gap-4 overflow-hidden whitespace-nowrap rounded-full py-2 pl-6 pr-2 text-[14px] tracking-[0.02em] sm:gap-7 sm:pl-8 sm:text-[15px] shadow-[0_14px_36px_-12px_rgba(0,0,0,.6)]",
-    tone === "light" ? "bg-surface text-ink" : "bg-ink text-page",
+    tone === "light" ? "text-ink" : "text-page",
   ]}
+  style={`--cfg-base:var(${tone === "light" ? "--color-surface" : "--color-ink"})`}
 >
   <span class="cfg-drop" aria-hidden="true"></span>
   <span class="cfg-label relative z-10">

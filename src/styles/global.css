@@ -227,18 +227,29 @@ html.js [data-reveal="scale"].is-revealed {
   transform: none;
 }
 
-/* hero configurator button: a drop of teal resin at the end of the pill that spreads over it on hover */
+/* hero configurator button: a drop of teal resin at the end of the pill that spreads over it on
+   hover. Pill and resin are painted as ONE background whose circle grows: with two stacked layers
+   the cream one shone through along the rounded edge as a thin light line. */
+@property --cfg-r {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 24px;
+}
 .cfg-cta {
+  --cfg-r: 24px; /* radius of the drop */
+  --cfg-x: 32px; /* its centre, measured from the right end */
   isolation: isolate;
-  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  background: radial-gradient(
+    circle at calc(100% - var(--cfg-x)) 50%,
+    var(--color-teal) calc(var(--cfg-r) - 0.5px),
+    var(--cfg-base) calc(var(--cfg-r) + 0.5px)
+  );
+  transition: --cfg-r 0.9s cubic-bezier(0.55, 0, 0.15, 1), transform 0.35s ease, box-shadow 0.35s ease;
 }
 .cfg-cta:hover {
   transform: translateY(-2px);
-  /* once the drop has covered the pill, the pill itself turns teal too: otherwise its cream
-     colour shines through as a thin light line along the rounded edge */
-  background-color: var(--color-teal);
-  transition: transform 0.35s ease, box-shadow 0.35s ease, background-color 0s linear 0.6s;
 }
+/* carries only the ring below */
 .cfg-drop {
   position: absolute;
   z-index: 0;
@@ -248,8 +259,6 @@ html.js [data-reveal="scale"].is-revealed {
   height: 3rem;
   margin-top: -1.5rem;
   border-radius: 9999px;
-  background: var(--color-teal, #1f6e63);
-  transition: transform 0.9s cubic-bezier(0.55, 0, 0.15, 1);
 }
 /* a soft ring leaves the drop every few seconds, to hint that it can be pressed */
 .cfg-drop::after {
@@ -271,14 +280,18 @@ html.js [data-reveal="scale"].is-revealed {
 }
 /* on phones the drop matches the smaller arrow circle (h-11) */
 @media (max-width: 639px) {
+  .cfg-cta {
+    --cfg-r: 22px;
+    --cfg-x: 30px;
+  }
   .cfg-drop {
     width: 2.75rem;
     height: 2.75rem;
     margin-top: -1.375rem;
   }
 }
-.cfg-cta:hover .cfg-drop {
-  transform: scale(14);
+.cfg-cta:hover {
+  --cfg-r: 336px;
 }
 .cfg-cta:hover .cfg-drop::after {
   animation: none;
