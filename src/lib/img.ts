@@ -1,4 +1,4 @@
-import { IMAGE_WIDTHS } from "./site";
+import { IMAGE_WIDTHS, SITE_URL } from "./site";
 
 /**
  * Photos live in Supabase storage in one size. On the live site Vercel's image optimizer
@@ -10,14 +10,22 @@ import { IMAGE_WIDTHS } from "./site";
  */
 const STORAGE = `${(import.meta.env.PUBLIC_SUPABASE_URL ?? "").replace(/\/$/, "")}/storage/v1/object/public/`;
 
+/**
+ * Photos added with the code live in public/foto and are stored in the database by their full
+ * address. Pages ask for them by path, so they also work locally before a deploy.
+ */
+const OWN_PHOTOS = `${SITE_URL}/foto/`;
+const pathOf = (src: string) => (src.startsWith(OWN_PHOTOS) ? src.slice(SITE_URL.length) : src);
+
 export function canOptimize(src: string | null | undefined): src is string {
-  return Boolean(import.meta.env.PROD && import.meta.env.PUBLIC_SUPABASE_URL && src?.startsWith(STORAGE));
+  if (!import.meta.env.PROD || !src) return false;
+  return src.startsWith(OWN_PHOTOS) || Boolean(import.meta.env.PUBLIC_SUPABASE_URL && src.startsWith(STORAGE));
 }
 
 export function imgUrl(src: string, width: number): string {
-  if (!canOptimize(src)) return src;
+  if (!canOptimize(src)) return pathOf(src);
   const w = IMAGE_WIDTHS.find((x) => x >= width) ?? IMAGE_WIDTHS[IMAGE_WIDTHS.length - 1];
-  return `/_vercel/image?url=${encodeURIComponent(src)}&w=${w}&q=75`;
+  return `/_vercel/image?url=${encodeURIComponent(pathOf(src))}&w=${w}&q=75`;
 }
 
 /** srcset with every allowed width up to `max` (no srcset when the photo cannot be optimized). */
