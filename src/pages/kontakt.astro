@@ -22,11 +22,11 @@ const { texts } = content;
         <div>
           <div class="text-xs tracking-[0.14em] text-brown-link">TELEFON</div>
           <div class="mt-1 text-[15px]">
-            <a href={phoneHref(texts.phone1)} class="hover:text-teal">{texts.phone1}</a>
+            <a href={phoneHref(texts.phone1)} class="hover:text-teal">{texts.phone1}</a>{texts.phone1Name && <span class="text-muted"> ({texts.phone1Name})</span>}
             {texts.phone2 && (
               <>
                 <br />
-                <a href={phoneHref(texts.phone2)} class="hover:text-teal">{texts.phone2}</a>
+                <a href={phoneHref(texts.phone2)} class="hover:text-teal">{texts.phone2}</a>{texts.phone2Name && <span class="text-muted"> ({texts.phone2Name})</span>}
               </>
             )}
           </div>

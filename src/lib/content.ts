@@ -31,7 +31,10 @@ export interface SiteTexts {
   kitchenGalleryTitle: string;
   footerText: string;
   phone1: string;
+  /** who answers the phone; empty = the number is shown without a name */
+  phone1Name: string;
   phone2: string;
+  phone2Name: string;
   email: string;
   owner: string;
   address: string;
@@ -267,7 +270,9 @@ export const DEFAULT_CONTENT: SiteContent = {
     footerText:
       "Ruční výroba unikátního nábytku z masivu a epoxidové pryskyřice. Každý kus je originál vytvořený s láskou k řemeslu.",
     phone1: "+420 732 861 160",
+    phone1Name: "Jakub",
     phone2: "+420 721 157 990",
+    phone2Name: "Míra",
     email: "info@epoxart.cz",
     owner: "Jakub Havrlík",
     address: "Čenkov 163, 262 23",

@@ -164,10 +164,17 @@ const heroPhoto = Boolean(images.hero);
     <div
       data-reveal
       style="transition-delay:.16s"
-      class="mt-5 flex flex-col items-center justify-center font-display text-[28px] font-medium sm:flex-row sm:gap-x-12 sm:text-[32px]"
+      class="mt-6 flex flex-col items-center justify-center gap-y-3 sm:flex-row sm:gap-x-12"
     >
-      {[texts.phone1, texts.phone2].filter(Boolean).map((phone) => (
-        <a href={phoneHref(phone)} class="whitespace-nowrap py-1.5 text-teal transition-colors hover:text-teal-hover">{phone}</a>
+      {[
+        { name: texts.phone1Name, phone: texts.phone1 },
+        { name: texts.phone2Name, phone: texts.phone2 },
+      ].filter((p) => p.phone).map(({ name, phone }) => (
+        <a href={phoneHref(phone)} class="block whitespace-nowrap py-1 text-teal transition-colors hover:text-teal-hover">
+          {name && <span class="block text-[14px] text-body">{name}</span>}
+          {" "}
+          <span class="block font-display text-[28px] font-medium leading-tight sm:text-[32px]">{phone}</span>
+        </a>
       ))}
     </div>
     <div data-reveal style="transition-delay:.24s" class="mt-6">

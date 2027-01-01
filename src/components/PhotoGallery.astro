@@ -20,7 +20,7 @@ const { photos, meta = {}, filter = false, editKey, emptyText, altPrefix, class:
 // only the categories that have photos get a button
 const usedTags = (Object.keys(GALLERY_TAGS) as GalleryTag[]).filter((t) => photos.some((u) => meta[u]?.tag === t));
 const chip =
-  "rounded-full border border-border-2 px-4 py-2 text-[13px] text-body transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page";
+  "rounded-full border border-border-2 px-4 py-2.5 text-[13px] text-body transition-colors hover:border-ink aria-pressed:border-ink aria-pressed:bg-ink aria-pressed:text-page";
 ---
 
 {filter && usedTags.length > 0 && (
@@ -165,6 +165,9 @@ const chip =
     filterBar.querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
     grid.querySelectorAll<HTMLElement>("[data-gallery-item]").forEach((f) => {
       f.hidden = tag !== "" && f.dataset.tag !== tag;
+      // show the chosen photos at once: the scroll animation would leave gaps for a moment
+      f.style.transition = "none";
+      f.classList.add("is-revealed");
     });
   });
 

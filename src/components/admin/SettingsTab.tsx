@@ -257,11 +257,13 @@ function PasswordCard({ notify }: { notify: Notify }) {
   );
 }
 
-type ContactKey = "phone1" | "phone2" | "email" | "owner" | "address" | "ico" | "instagram" | "facebook";
+type ContactKey = "phone1" | "phone1Name" | "phone2" | "phone2Name" | "email" | "owner" | "address" | "ico" | "instagram" | "facebook";
 
 const CONTACT_FIELDS: { key: ContactKey; label: string; hint?: string }[] = [
   { key: "phone1", label: "TELEFON 1" },
+  { key: "phone1Name", label: "JMÉNO U TELEFONU 1", hint: "Nepovinné – kdo telefon zvedá." },
   { key: "phone2", label: "TELEFON 2", hint: "Nepovinné – nechte prázdné, pokud nemáte druhé číslo." },
+  { key: "phone2Name", label: "JMÉNO U TELEFONU 2", hint: "Nepovinné – kdo telefon zvedá." },
   { key: "email", label: "E-MAIL" },
   { key: "owner", label: "JMÉNO MAJITELE" },
   { key: "address", label: "ADRESA" },
